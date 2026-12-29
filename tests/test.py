@@ -104,6 +104,9 @@ with sync_playwright() as p:
     X=g.evaluate("[...document.querySelectorAll('#paper g[data-valg]')].map(e=>[K(s.punkter[e.dataset.i],e.dataset.valg),+e.querySelector('rect').getAttribute('width')+1.5])"); m0=max(X); assert len(X)==20 and all(abs(x[1]/m0[1]-x[0]/m0[0])<.004 for x in X)
     g.select_option('#farve','parti'); assert g.evaluate("new Set(gruppefarver(fyldt())).size")==4; kant('hold parti'); g.locator('#paper svg').screenshot(path=O+'hold-parti.png'); g.select_option('#farve','#f58b1b')
     g.fill('#punkter>li[data-n="1"] [data-p=s]','Listen'); assert g.evaluate("stakke(fyldt()).map(e=>e[0])")==['S','Listen','V'] and '>Listen<' in T() and g.get_attribute('#punkter>li[data-n="2"] [data-p=s]','placeholder')=='V'; kant('hold tre'); g.locator('#paper svg').screenshot(path=O+'hold-tre.png'); f=T(); igen(); assert T()==f
+    # søjlernes navne kan skjules, og med kun én søjle forsvinder de af sig selv
+    for ret in ('vandret','lodret'): g.click(f'[data-r={ret}]'); assert '>Listen<' in T(); g.uncheck('[data-s=visstak]'); assert '>Listen<' not in T() and '>V<' not in T() and 'I alt Listen' not in T(); kant(('uden navne',ret)); g.locator('#paper svg').screenshot(path=O+f'uden-navne-{ret}.png'); g.check('[data-s=visstak]')
+    g.evaluate("()=>{var gem=JSON.stringify(s);window.gem=gem;for(let q of s.punkter){q.p='';q.s=''}show()}"); assert '>Andre<' not in T() and 'Andre' not in T(); g.evaluate("()=>{s=JSON.parse(window.gem);sync()}"); assert '>Listen<' in T()
     g.evaluate("()=>{for(let i of [2,3])s.punkter[i].t['2009'].k='-';sync()}"); assert '>–<' in T() and 'ingen stillede op' in T()
     g.click('[data-g="0"]'); g.click('[data-r=vandret]'); igen()
     # en gammel fane må ikke skrive oven i en nyere
@@ -132,7 +135,7 @@ with sync_playwright() as p:
         for i in '0123': g.select_option('#format',i); codes.append(g.input_value('#code'))
         g.click('#close'); assert '<script' not in ''.join(codes) and 'data-i' not in ''.join(codes)
         open(O+f'embed-{v}.html','w').write('<!doctype html><meta charset="utf-8"><body style="margin:0">'+codes[0]); h=c.new_page()
-        for w in (320,375,598,700,900):
+        for w in (320,375,598,599,600,700,900):
             h.set_viewport_size({'width':w,'height':1200}); h.goto(pathlib.Path(O,f'embed-{v}.html').as_uri()); h.wait_for_timeout(150)
             d=h.frames[1].evaluate('[document.documentElement.scrollHeight,innerHeight,[...document.querySelectorAll("body>div>svg")].findIndex(e=>getComputedStyle(e).display!=="none")]')
             assert abs(d[0]-d[1])<=2 and d[2]==(1 if w<600 else 0),(v,w,d)

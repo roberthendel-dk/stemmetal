@@ -40,7 +40,7 @@ Er der mindst to navne, kan du under "Flere politikere" vælge mellem fire måde
 - **Hver for sig:** hver politiker får sit eget felt. Bedst til at vise den enkeltes udvikling, og her er noterne med.
 - **Grupperet:** alle politikerne står samlet ved hvert valg. Bedst til at vise, hvem der fik flest hvornår. Farverne forklares øverst.
 - **Stablet:** politikerne ligger oven på hinanden, og hele søjlen er summen. Totalen står for enden af søjlen. Brug den kun, når det giver mening at lægge tallene sammen, fx et partis kandidater eller personlige stemmer og listestemmer.
-- **Stablet i grupper:** flere stablede søjler side om side ved hvert valg. Dem fra samme parti ligger i samme søjle. Skriv et andet navn i feltet "Søjle" ved en politiker for at bestemme selv, fx "Rød blok". De, der har samme navn i feltet, bliver stablet sammen.
+- **Stablet i grupper:** flere stablede søjler side om side ved hvert valg. Dem fra samme parti ligger i samme søjle. Skriv et andet navn i feltet "Søjle" ved en politiker for at bestemme selv, fx "Rød blok". De, der har samme navn i feltet, bliver stablet sammen. Fjern fluebenet ved "Vis søjlernes navne" for at skjule navnene ud for søjlerne. Er der kun én søjle ved hvert valg, vises et automatisk navn ikke.
 
 Med partiernes farver får politikere fra samme parti hver sin nuance af partifarven.
 
