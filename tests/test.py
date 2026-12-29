@@ -40,11 +40,11 @@ with sync_playwright() as p:
     assert g.evaluate("ændring(s.punkter[0],'2017')")=='' and g.evaluate("ændring(s.punkter[0],'2021')")=='+40\u00a0%'
     vis('kurve'); assert g.locator('#paper path').count()==2; kant('hul i kurve'); g.screenshot(path=O+'ene-kurve.png')
     # lodret: samme tal, liggende søjler, hele partinavnet og lange noter
-    vis('soejler'); g.click('[data-r=lodret]'); H=g.evaluate("[...document.querySelectorAll('#paper rect[fill=\"#F04D46\"]')].map(e=>+e.getAttribute('width'))"); assert len(H)==3 and all(abs(h/H[-1]-k/1874)<.002 for h,k in zip(H,[1204,1688,1874])),H
+    vis('soejler'); g.click('[data-r=lodret]'); assert 'I parentes' not in T() and '(+' in T(); g.check('[data-s=aendtekst]'); H=g.evaluate("[...document.querySelectorAll('#paper rect[fill=\"#F04D46\"]')].map(e=>+e.getAttribute('width'))"); assert len(H)==3 and all(abs(h/H[-1]-k/1874)<.002 for h,k in zip(H,[1204,1688,1874])),H
     assert 'Socialistisk Folkeparti · Ikke valgt' in T() and 'Stillede ikke op' in T() and 'I parentes: ændring siden valget før' in T(); kant('lodret'); g.click('[data-r=vandret]'); assert 'Under årstallet' in T()
     assert not g.evaluate("erLodret('smal')"); g.evaluate("()=>{s.punkter[0].t['2021'].u='Blev borgmester efter et konstituerende møde, der varede hele natten'}"); assert g.evaluate("erLodret('smal')&&!erLodret('bred')"); kant('lang note'); g.click('#undo')
     # tomt felt fjerner hele linjen over tallene, også når enheden skifter
-    M=g.input_value('[data-s=maal]'); g.click('[data-r=lodret]'); g.fill('[data-s=maal]',''); assert 'ommunalvalg' not in T() and 'parentes' not in T() and '(+' in T(); kant('uden linje'); g.locator('#paper svg').screenshot(path=O+'uden.png'); g.fill('[data-s=maal]',M); g.click('[data-r=vandret]')
+    M=g.input_value('[data-s=maal]'); g.click('[data-r=lodret]'); g.fill('[data-s=maal]',''); assert 'I parentes: ændring' in T() and 'ommunalvalg' not in T(); g.uncheck('[data-s=aendtekst]'); assert 'ommunalvalg' not in T() and 'parentes' not in T() and '(+' in T(); kant('uden linje'); g.locator('#paper svg').screenshot(path=O+'uden.png'); g.fill('[data-s=maal]',M); g.click('[data-r=vandret]')
     # valgår
     g.fill('#valgtekst','2005'); g.click('#nytvalg button'); assert g.evaluate('s.valg')[0]=='2005'; g.click('[data-fjernvalg="2009"]'); assert g.is_visible('#msg') and '2009' not in g.evaluate('s.valg'); g.click('#undo'); assert g.evaluate(K)[0][:2]==[None,412]
     g.select_option('[data-s=type]','fv'); assert g.is_visible('#msg') and '2025' in g.evaluate('s.valg'); g.click('#reset'); g.select_option('[data-s=type]','fv'); assert g.evaluate('s.valg')==['2011','2015','2019','2022','2026']; g.click('#reset')
@@ -60,7 +60,7 @@ with sync_playwright() as p:
     ind('Dan Demo (K): 1.122\nEva Forsøg\tDF\t655'); g.click('#indok'); assert g.evaluate("s.punkter.slice(3).map(q=>q.p+q.t['2025'].k)")==['K1122','DF655']
     # rangliste med delt plads, begrænsning og andet valg
     vis('liste'); g.evaluate("()=>{s.punkter[4].t['2025'].k=1010;færdig()}"); assert g.evaluate("rangeret().map(e=>e.nr)")==[1,2,3,3,5]
-    g.check('[data-s=plads]'); g.select_option('[data-s=aendring]','antal'); assert '(+670)' in T() and 'ændring siden 2021' in T(); g.select_option('#listevalg','2021'); assert 'kommunalvalget 2021' in T() and g.evaluate("rangeret().length")==3 and 'uden tal i 2021' in g.inner_text('#status')
+    g.check('[data-s=plads]'); g.select_option('[data-s=aendring]','antal'); assert '(+670)' in T() and 'ændring siden' not in T(); g.check('[data-s=aendtekst]'); assert 'ændring siden 2021' in T(); g.select_option('#listevalg','2021'); assert 'kommunalvalget 2021' in T() and g.evaluate("rangeret().length")==3 and 'uden tal i 2021' in g.inner_text('#status')
     # projektfil og genindlæsning
     gem('json','p.json'); f=T(); g.reload(); assert T()==f; g.click('#reset'); g.set_input_files('#file',O+'p.json'); g.wait_for_timeout(200); assert T()==f
     # eksemplerne og alle filer
@@ -101,7 +101,7 @@ with sync_playwright() as p:
             if w==375: h.screenshot(path=O+f'embed-{v}.png')
         h.close()
     # svære tilfælde: lange navne, store tal, mange valg, samme parti og tætte kurver
-    FYLD="""([n,m,max])=>{let v=[...Array(m)].map((_,i)=>String(1981+i*4));s={...init(),title:'En overskrift, der er så lang, at den skal deles over to linjer',legend:'Opdigtet eksempel',valg:v,aendring:'antal',plads:true,kilde:'Kilde: Opdigtede tal fra en meget lang kildeangivelse til test',punkter:[...Array(n)].map((_,i)=>({n:i%3?'Kandidat Nummer '+i:'Anne-Margrethe Opdigtet Speciallægepraksis '+i,p:['S','V','SF','S'][i%4],stor:false,t:Object.fromEntries(v.map((x,j)=>[x,{k:(i+j)%7===5?'-':(i+j)%11===9?null:Math.round(max*(.5+.5*Math.sin(i+j))),p:j<2&&i%5===1?'LA':'',u:j%3?'':'Valgt til borgmester'}]))}))};sync();commit()}"""
+    FYLD="""([n,m,max])=>{let v=[...Array(m)].map((_,i)=>String(1981+i*4));s={...init(),title:'En overskrift, der er så lang, at den skal deles over to linjer',legend:'Opdigtet eksempel',valg:v,aendring:'antal',aendtekst:true,plads:true,kilde:'Kilde: Opdigtede tal fra en meget lang kildeangivelse til test',punkter:[...Array(n)].map((_,i)=>({n:i%3?'Kandidat Nummer '+i:'Anne-Margrethe Opdigtet Speciallægepraksis '+i,p:['S','V','SF','S'][i%4],stor:false,t:Object.fromEntries(v.map((x,j)=>[x,{k:(i+j)%7===5?'-':(i+j)%11===9?null:Math.round(max*(.5+.5*Math.sin(i+j))),p:j<2&&i%5===1?'LA':'',u:j%3?'':'Valgt til borgmester'}]))}))};sync();commit()}"""
     for n,m,mx in ((1,12,123456),(2,5,99999),(3,4,1800),(4,5,1800),(7,8,250),(12,6,30000),(40,5,1200)):
         g.reload(); g.evaluate(FYLD,[n,m,mx]) # Chrome bremser mange downloads fra samme side
         assert n==1 or g.evaluate("(()=>{s.visning='kurve';return new Set(fyldt().map(q=>farve(q,'1981'))).size})()")==min(n,6)

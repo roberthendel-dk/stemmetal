@@ -56,6 +56,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <label id="fplads"><input data-s="plads" type="checkbox"> Vis placering</label>
 </div>
 <label id="faendring">Ændring siden valget før<select data-s="aendring"><option value="ingen">Vis ikke</option><option value="antal">I antal</option><option value="procent">I procent</option></select></label>
+<div class="fl" id="faendtekst"><label><input data-s="aendtekst" type="checkbox"> Forklar ændringen i linjen over tallene</label></div>
 <label id="ftop">Hvor mange på listen<select data-s="top"><option value="0">Alle</option><option value="5">De 5 øverste</option><option value="10">De 10 øverste</option><option value="15">De 15 øverste</option><option value="20">De 20 øverste</option></select></label>
 <label id="fraekke">Antal pr. række<select data-s="raekke"><option value="0">Automatisk</option><option>1</option><option>2</option><option>3</option></select></label>
 <label>Tallene viser<input data-s="maal" maxlength="60" placeholder="Tomt felt: linjen vises ikke"></label>
@@ -79,7 +80,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.4',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40,MAXV=12;
+const VERSION='1.5',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40,MAXV=12;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -91,7 +92,7 @@ const MAAL={stemmer:'Personlige stemmer',procent:'Andel af stemmerne i procent'}
 
 /* ---------- Tilstand. n: navn, p: parti, stor: fremhævet, t: valgår -> {k: tal, null (ikke oplyst) eller '-' (stillede ikke op), p: andet parti dengang, u: note} ---------- */
 const nyt=()=>({n:'',p:'',stor:false,t:{}});
-const init=()=>({v:1,title:'',legend:'',visning:'soejler',retning:'vandret',gruppe:false,type:'kv',enhed:'stemmer',maal:MAAL.stemmer,valg:[...VALGTYPER.kv[2]],listevalg:'',udvikling:true,plads:false,aendring:'ingen',top:'0',raekke:'0',bredde:'bred',farve:'#f58b1b',egen:'#c2185b',bg:'#fcf9f4',lister:[],kilde:'',kredit:KREDIT,punkter:[nyt()]});
+const init=()=>({v:1,title:'',legend:'',visning:'soejler',retning:'vandret',gruppe:false,type:'kv',enhed:'stemmer',maal:MAAL.stemmer,valg:[...VALGTYPER.kv[2]],listevalg:'',udvikling:true,plads:false,aendring:'ingen',aendtekst:false,top:'0',raekke:'0',bredde:'bred',farve:'#f58b1b',egen:'#c2185b',bg:'#fcf9f4',lister:[],kilde:'',kredit:KREDIT,punkter:[nyt()]});
 const V5=VALGTYPER.kv[2],R=(n,p,tal,noter={},skift={},stor=false)=>({n,p,stor,t:Object.fromEntries(V5.map((v,i)=>[v,{k:tal[i],p:skift[v]||'',u:noter[v]||''}]))});
 const EKS={soejler:{title:'Borgmesterens stemmetal er mere end firedoblet',aendring:'antal',punkter:[R('Anna Eksempel','S',[412,655,1204,1688,1874],{2009:'Ikke valgt',2013:'Valgt',2017:'Valgt',2021:'Borgmester',2025:'Borgmester'})]},
 kurve:{title:'Tre kandidater, tre retninger',punkter:[R('Anna Eksempel','S',[412,655,1204,1688,1874]),R('Bo Opdigtet','V',[1950,1720,1390,1105,760]),R('Carla Prøve','SF',['-','-',310,590,1010])]},
@@ -113,9 +114,9 @@ const ender=q=>{let v=s.valg.filter(v=>K(q,v)!==null);return[v[0],v.at(-1)]};
 function samlet(q){let[a,b]=ender(q);if(!s.udvikling||a===b)return'';let x=K(q,a),y=K(q,b),d=plus(y-x),st=s.enhed==='stemmer',p=st?pct(x,y):'';
 return'Fra '+fmt(x)+(st?' i ':' procent i ')+a+' til '+fmt(y)+(st?' i ':' procent i ')+b+': '+(y===x?'uændret':d+(st?p?' ('+p+')':'':' procentpoint'))}
 const NOTE=()=>s.enhed==='procent'?'ændring i procentpoint':'ændring';
-/* Linjen over tallene. Er feltet tomt, vises hele linjen ikke */
-function målt(lod){if(!s.maal.trim())return'';let[n,best]=VALGTYPER[s.type],m=s.maal.trim(),l=s.visning==='liste',v=nyeste(),f=s.valg[s.valg.indexOf(v)-1],ud=m+(l?best?' ved '+best+' '+v:' '+v:n?' ved '+n:'');ud=ud.trim();ud=ud&&ud[0].toUpperCase()+ud.slice(1);
-let ænd=s.visning!=='kurve'&&!(grup()&&s.retning!=='lodret')&&fyldt().some(q=>(l?[v]:s.valg).some(v=>ændring(q,v)));return ud+(ænd?(ud?'. ':'')+(l?'I parentes: '+NOTE()+' siden '+f:lod?'I parentes: '+NOTE()+' siden valget før':'Under årstallet: '+NOTE()+' siden valget før'):'')}
+/* Linjen over tallene. Er feltet tomt, vises kun forklaringen af ændringen, hvis den er slået til */
+function målt(lod){let[n,best]=VALGTYPER[s.type],m=s.maal.trim(),l=s.visning==='liste',v=nyeste(),f=s.valg[s.valg.indexOf(v)-1],ud=!m?'':m+(l?best?' ved '+best+' '+v:' '+v:n?' ved '+n:'');ud=ud.trim();ud=ud&&ud[0].toUpperCase()+ud.slice(1);
+let ænd=s.aendtekst&&s.visning!=='kurve'&&!(grup()&&s.retning!=='lodret')&&fyldt().some(q=>(l?[v]:s.valg).some(v=>ændring(q,v)));return ud+(ænd?(ud?'. ':'')+(l?'I parentes: '+NOTE()+' siden '+f:lod?'I parentes: '+NOTE()+' siden valget før':'Under årstallet: '+NOTE()+' siden valget før'):'')}
 
 /* ---------- Tekst ---------- */
 const ctx=document.createElement('canvas').getContext('2d');
@@ -340,7 +341,7 @@ function besked(t){$('msg').hidden=!t;$('msg').firstChild.textContent=t||'';if(t
 function show(){$('paper').innerHTML=tegnAlt(form(),true).t;let P=fyldt(),n=P.length,li=s.visning==='liste',v=nyeste(),u=li?P.filter(q=>K(q,v)===null).length:0;
 $('status').textContent=(n===1?'1 navn':n+' navne')+' · '+P.reduce((a,q)=>a+s.valg.filter(v=>K(q,v)!==null).length,0)+' tal'+(u?' · '+u+' uden tal i '+v+' vises ikke':'')+(s.visning==='kurve'&&n>6?' · Mange kurver er svære at læse. Fremhæv en eller to':'')+(s.visning==='kurve'&&viste(P).length===1?' · En kurve kræver mindst to valg':'')+(grup()&&s.retning==='vandret'&&erLodret(form())?' · For mange søjler til vandret, så grafikken er lodret':'')+(grup()&&n>5?' · Mange søjler er svære at læse':'');
 $('vnote').textContent={soejler:'Bedst til én eller få politikere fra valg til valg.',kurve:'Bedst til at sammenligne udviklingen for to til seks.',liste:'Bedst til mange kandidater ved samme valg.'}[s.visning];
-document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.visning));$('flistevalg').hidden=!li;$('fplads').hidden=!li;$('ftop').hidden=!li;$('fudvikling').hidden=li;$('faendring').hidden=s.visning==='kurve';$('egen').hidden=s.farve!=='egen';$('fretning').hidden=s.visning!=='soejler';document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===s.retning));{let o=document.querySelector('[data-s=raekke] option:last-child');o.hidden=o.disabled=s.retning==='lodret'}$('fgruppe').hidden=s.visning!=='soejler'||s.punkter.length<2;document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='1')===s.gruppe));$('fraekke').hidden=s.visning!=='soejler'||grup()||s.punkter.length<2||s.bredde==='smal';
+document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.visning));$('flistevalg').hidden=!li;$('fplads').hidden=!li;$('ftop').hidden=!li;$('fudvikling').hidden=li;$('faendring').hidden=s.visning==='kurve';$('egen').hidden=s.farve!=='egen';$('fretning').hidden=s.visning!=='soejler';document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===s.retning));{let o=document.querySelector('[data-s=raekke] option:last-child');o.hidden=o.disabled=s.retning==='lodret'}$('fgruppe').hidden=s.visning!=='soejler'||s.punkter.length<2;document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.g==='1')===s.gruppe));$('faendtekst').hidden=s.aendring==='ingen'||s.visning==='kurve'||grup()&&s.retning!=='lodret';$('fraekke').hidden=s.visning!=='soejler'||grup()||s.punkter.length<2||s.bredde==='smal';
 let ps=document.querySelector('[data-s=aendring] option[value=procent]');ps.hidden=ps.disabled=s.enhed==='procent';document.querySelector('[data-s=aendring] option[value=antal]').textContent=s.enhed==='procent'?'I procentpoint':'I antal';
 for(let b of[$('export'),$('mobilvis'),...document.querySelectorAll('[data-gem]')])b.disabled=!n&&b.dataset.gem!=='json'}
 let hist=[],pos=-1,zt=0;const LAGER='stemmetals-vaerksted';
@@ -420,7 +421,7 @@ img.src=URL.createObjectURL(new Blob([g.t.replace('width="100%"','width="'+cv.wi
 document.querySelectorAll('[data-gem]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{save(await GEM[b.dataset.gem](),b.dataset.gem)}catch{besked('Filen kunne ikke gemmes i denne browser.')}b.disabled=false});
 /* Kontrollerer en tilstand udefra. Returnerer en ren kopi eller null */
 function tjek(d){if(!d||d.v!==1||!Array.isArray(d.punkter)||!Array.isArray(d.valg))return null;let r=init(),t=(v,n)=>typeof v==='string'?v.slice(0,n):'',ob=v=>v&&typeof v==='object';
-for(let[k,n]of[['title',90],['legend',200],['maal',60],['kilde',90],['kredit',40]])r[k]=t(d[k],n);for(let k of['udvikling','plads'])r[k]=d[k]===true;
+for(let[k,n]of[['title',90],['legend',200],['maal',60],['kilde',90],['kredit',40]])r[k]=t(d[k],n);for(let k of['udvikling','plads','aendtekst'])r[k]=d[k]===true;
 document.querySelectorAll('select[data-s]').forEach(e=>{let k=e.dataset.s;if([...e.options].some(o=>o.value===d[k]))r[k]=d[k]});if(Object.hasOwn(EKS,d.visning))r.visning=d.visning;r.gruppe=d.gruppe===true;if(/^#[0-9a-f]{6}$/i.test(d.egen))r.egen=d.egen;/* Projekter fra før 1.2 */if(d.farve===undefined){if(d.partifarver===true)r.farve='parti';else if([...$('farve').options].some(o=>o.value===d.color))r.farve=d.color}if(d.retning==='lodret')r.retning='lodret';if(r.enhed==='procent'&&r.aendring==='procent')r.aendring='antal';
 r.valg=[...new Set(d.valg.map(v=>t(v,12).trim()).filter(v=>v&&v!=='__proto__'))].slice(0,MAXV);if(r.valg.includes(d.listevalg))r.listevalg=d.listevalg;
 if(Array.isArray(d.lister))r.lister=d.lister.slice(0,20).filter(p=>ob(p)&&/^egen-[a-z0-9]{1,12}$/.test(p.id)&&/^#[0-9a-f]{6}$/i.test(p.farve)).map(p=>({id:p.id,fork:t(p.fork,8),navn:t(p.navn,50),farve:p.farve}));
