@@ -14,9 +14,13 @@ with sync_playwright() as p:
     g.goto(APP); assert navne()==['Grafik 1'] and g.is_disabled('#test') and g.locator('[data-d=titleMode]').is_hidden()
     # 1 og 15: én fane giver samme kode som uden faner
     g.click('#eks'); assert kode()==g.evaluate('iframe()') and 'radio' not in kode() and g.is_hidden('#omfang')
+    # med én fane vises kun knappen til at tilføje en
+    assert g.locator('.fane').count()==0 and g.inner_text('#faner')=='+ Tilføj fane'; g.screenshot(path=O+'en-fane.png')
+    ny('Ny tom grafik','Ekstra'); assert g.locator('.fane').count()==2; klik('Grafik 1')
     # omdøb med dobbeltklik, fortryd og gentag
-    g.dblclick('.fane>button'); g.fill('#fanenavn','Personlige stemmer'); g.keyboard.press('Enter'); assert navne()==['Personlige stemmer']; g.click('#undo'); assert navne()==['Grafik 1']; g.click('#redo'); assert navne()==['Personlige stemmer']
-    g.dblclick('.fane>button'); g.fill('#fanenavn','Forkert'); g.keyboard.press('Escape'); assert navne()==['Personlige stemmer']
+    g.dblclick('.fane>button'); g.fill('#fanenavn','Personlige stemmer'); g.keyboard.press('Enter'); assert navne()==['Personlige stemmer','Ekstra']; g.click('#undo'); assert navne()==['Grafik 1','Ekstra']; g.click('#redo'); assert navne()==['Personlige stemmer','Ekstra']
+    g.dblclick('.fane>button'); g.fill('#fanenavn','Forkert'); g.keyboard.press('Escape'); assert navne()==['Personlige stemmer','Ekstra']
+    klik('Ekstra'); adm('Slet'); assert navne()==['Personlige stemmer'] and g.locator('.fane').count()==0; g.click('#msg button')
     # duplikér: kopien er uafhængig
     ny('Duplikér nuværende grafik','Kopi'); assert navne()==['Personlige stemmer','Kopi'] and PR()['tabs'][0]['chart']==PR()['tabs'][1]['chart']
     g.fill('[data-s=title]','Kun i kopien'); g.fill('input[data-valg="2025"]','9'); g.click('[data-v=kurve]'); g.click('#ny'); a,k=[t['chart'] for t in PR()['tabs']]; assert a['title']!='Kun i kopien' and a['punkter'][0]['t']['2025']['k']==1874 and a['visning']=='soejler' and len(a['punkter'])==1 and k['visning']=='kurve'
@@ -102,12 +106,12 @@ with sync_playwright() as p:
     # slet: advarsel ved indhold, fortryd, og den sidste kan ikke slettes
     n=len(navne()); adm('Slet'); assert g.is_visible('#sletdialog'); g.click('#sletnej'); assert len(navne())==n; adm('Slet'); g.click('#sletja'); assert len(navne())==n-1; g.click('#undo'); assert len(navne())==n
     ny('Ny tom grafik','Tom'); adm('Slet'); assert g.is_hidden('#sletdialog') and len(navne())==n
-    g.evaluate("()=>{pr=nytProjekt(init());s=aktiv().chart;sync();commit()}"); g.click('.mere3'); assert g.locator('#menu button:text-is("Slet")').is_disabled(); g.keyboard.press('Escape')
+    g.evaluate("()=>{pr=nytProjekt(init());s=aktiv().chart;sync();commit()}"); assert g.locator('.mere3').count()==0
     # gammel projektfil og gammel lagring bliver til den første fane
     g.click('#eks'); gl=PR()['tabs'][0]['chart']; tegning=g.evaluate('tegnAlt().t'); json.dump({'format':'stemmetal-projekt','version':1,'data':gl},open(O+'gammel.json','w')); g.click('#reset'); g.set_input_files('#file',O+'gammel.json'); g.wait_for_timeout(200); assert navne()==['Grafik 1'] and g.evaluate('tegnAlt().t')==tegning and PR()['tabs'][0]['chart']==gl
     h=c.browser.new_context().new_page(); h.goto(APP); h.evaluate("d=>{addEventListener('pagehide',()=>localStorage.setItem('stemmetals-vaerksted',d))}",json.dumps(gl)); h.reload(); assert h.evaluate('tegnAlt().t')==tegning; h.close()
     # filer udefra bliver kontrolleret
     assert g.evaluate("[{tabs:[]},{tabs:[{chart:{}}]},{tabs:[null]}].map(tjekProjekt)")==[None]*3 and g.evaluate("(()=>{let c=init(),r=tjekProjekt({activeTabId:'x',sharedSettings:{titleMode:'constructor',title:5},tabs:[{id:'\"><b',name:'<i>',visible:false,chart:c},{id:'ta',chart:c},{id:'ta',chart:c}]});return[r.tabs.map(t=>/^t[a-z0-9]+$/.test(t.id)),new Set(r.tabs.map(t=>t.id)).size,r.sharedSettings.titleMode+r.sharedSettings.title,r.activeTabId===r.tabs[0].id]})()")==[[True]*3,3,'egen',True]
-    g.dblclick('.fane>button'); g.fill('#fanenavn','<img src=x onerror=alert(1)>'); g.keyboard.press('Enter'); assert g.locator('#faner img').count()==0
+    ny('Ny tom grafik','X'); g.dblclick('.fane>button'); g.fill('#fanenavn','<img src=x onerror=alert(1)>'); g.keyboard.press('Enter'); assert g.locator('#faner img').count()==0
     m=b.new_page(viewport={'width':375,'height':800}); m.goto(APP); m.click('#eks'); m.click('#nyfane'); m.click('#menu button >> nth=1'); m.keyboard.press('Enter'); m.screenshot(path=O+'mobileditor.png'); assert m.evaluate('document.documentElement.scrollWidth')<=375
     assert not err,err; b.close(); print('Alle fanetest bestået. Filer:',O)

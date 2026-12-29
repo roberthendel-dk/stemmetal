@@ -51,9 +51,9 @@ I stablede søjler tæller "stillede ikke op" som nul. Er et tal ikke oplyst, st
 Er der ikke plads til tallene over søjlerne, bliver grafikken selv lodret, fx på telefoner. To til fire politikere er lettest at læse. Noter og partiskift vises ikke i grupperne, og ændringen siden valget før vises kun, når du har valgt lodret. Har to politikere samme partifarve, får den næste en lysere udgave.
 
 ## Faner
-Flere grafikker kan samles i én, som læseren skifter imellem med faner. Linjen med faner står lige over grafikken.
+Flere grafikker kan samles i én, som læseren skifter imellem med faner. Linjen med faner står lige over grafikken og kommer frem, når der er mindst to.
 
-- **Ny fane:** tryk på + og vælg en tom grafik eller en kopi af den nuværende. En kopi er helt uafhængig af originalen.
+- **Ny fane:** tryk på "+ Tilføj fane" eller + og vælg en tom grafik eller en kopi af den nuværende. En kopi er helt uafhængig af originalen.
 - **Skift:** klik på en fane. Panelet til venstre viser altid den aktive fane. Alt bliver gemt, når du skifter.
 - **Omdøb:** dobbeltklik på navnet. Fanens navn er uafhængigt af grafikkens overskrift.
 - **Flyt:** træk fanen, eller brug ⋯. På telefoner bruges ⋯.
@@ -91,7 +91,7 @@ Orange er standard. Du kan også vælge grå, sort, din egen farve, partiernes f
 - Ved procent er ændringen altid i procentpoint.
 
 ## Linjen over tallene
-Linjen, fx "Personlige stemmer ved kommunalvalg", styres af feltet "Tallene viser". Slet teksten i feltet, så forsvinder den. Fjern fluebenet under feltet, hvis "ved kommunalvalg" ikke skal med. I ranglisten gælder det også årstallet, så skriv det selv i overskriften eller forklaringen. Viser du ændringen siden valget før, kan du sætte flueben ved "Forklar ændringen i linjen over tallene". Så står der også fx "I parentes: ændring siden valget før". Det er slået fra som standard. Skriv så selv i forklaringen, hvad tallene viser, hvis det ikke fremgår af overskriften.
+Linjen, fx "Personlige stemmer ved kommunalvalg", styres af feltet "Tallene viser". Feltet kan rumme 300 tegn, så der er også plads til hele sætninger. Slet teksten i feltet, så forsvinder den. Fjern fluebenet under feltet, hvis "ved kommunalvalg" ikke skal med. I ranglisten gælder det også årstallet, så skriv det selv i overskriften eller forklaringen. Viser du ændringen siden valget før, kan du sætte flueben ved "Forklar ændringen i linjen over tallene". Så står der også fx "I parentes: ændring siden valget før". Det er slået fra som standard. Skriv så selv i forklaringen, hvad tallene viser, hvis det ikke fremgår af overskriften.
 
 ## Noter og partiskift
 Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Bliver borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Partiet står under årstallet, og har du valgt partiernes farver, får søjlen eller kurven det partis farve. I lodrette søjler står partiets fulde navn også.

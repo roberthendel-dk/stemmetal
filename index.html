@@ -41,6 +41,8 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 .faner{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 16px;border-bottom:1px solid #d3cbbd;margin-bottom:12px}.fane{display:flex;align-items:center;max-width:100%;border-bottom:3px solid transparent;margin-bottom:-1px}
 .faner button{background:none;border:0;border-radius:4px;padding:8px 2px;font-weight:500;color:#5f5852}.faner button:hover{background:none;color:#231f20}.fane>button:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .fane.valgt{border-color:#f58b1b}.fane.valgt>button:first-child{font-weight:700;color:#231f20}.fane .mere3{padding:8px 6px;margin-left:2px}.fane.skjult>button:first-child{text-decoration:line-through}.fane small{color:#5f5852;margin:0 0 0 5px;white-space:nowrap}.fane input{width:170px;margin:3px 0;padding:5px 8px}.faner #nyfane{font-size:18px;line-height:1;padding:8px 10px}
+textarea[data-s=maal]{resize:none;field-sizing:content;min-height:41px;max-height:180px;line-height:1.4}
+.faner.ene{border:0;margin-bottom:6px}.faner.ene #nyfane{font-size:13px;padding:4px 2px}
 .fane.foer{box-shadow:-3px 0 #f58b1b}.fane.efter{box-shadow:3px 0 #f58b1b}
 #menu{position:fixed;z-index:20;background:white;border:1px solid #dcd4c8;border-radius:9px;box-shadow:0 6px 24px #231f2026;padding:5px;display:grid;min-width:210px}#menu button{border:0;text-align:left;font-weight:500;padding:9px 10px}
 .faelles{margin-bottom:15px}.faelles label{margin-bottom:8px}
@@ -72,7 +74,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <div class="fl" id="faendtekst"><label><input data-s="aendtekst" type="checkbox"> Forklar ændringen i linjen over tallene</label></div>
 <label id="ftop">Hvor mange på listen<select data-s="top"><option value="0">Alle</option><option value="5">De 5 øverste</option><option value="10">De 10 øverste</option><option value="15">De 15 øverste</option><option value="20">De 20 øverste</option></select></label>
 <label id="fraekke">Antal pr. række<select data-s="raekke"><option value="0">Automatisk</option><option>1</option><option>2</option><option>3</option></select></label>
-<label>Tallene viser<input data-s="maal" maxlength="60" placeholder="Tomt felt: linjen vises ikke"></label>
+<label>Tallene viser<textarea data-s="maal" maxlength="300" rows="1" placeholder="Tomt felt: linjen vises ikke"></textarea></label>
 <div class="fl" id="fvisvalg"><label><input data-s="visvalg" type="checkbox"> <span></span></label></div>
 <label>Bredde<select data-s="bredde"><option value="bred">Bred, som hele spalten</option><option value="smal">Smal, som en faktaboks</option></select></label>
 <label>Baggrund<select data-s="bg"><option value="#fcf9f4">Creme</option><option value="#ffffff">Hvid</option></select></label>
@@ -96,7 +98,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='2.2',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40,MAXV=12;
+const VERSION='2.3',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40,MAXV=12;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -147,7 +149,7 @@ function samlet(q){let[a,b]=ender(q);if(!s.udvikling||a===b)return'';let x=K(q,a
 return'Fra '+fmt(x)+(st?' i ':' procent i ')+a+' til '+fmt(y)+(st?' i ':' procent i ')+b+': '+(y===x?'uændret':d+(st?p?' ('+p+')':'':' procentpoint'))}
 const NOTE=()=>s.enhed==='procent'?'ændring i procentpoint':'ændring';
 /* Linjen over tallene. Er feltet tomt, vises kun forklaringen af ændringen, hvis den er slået til */
-function målt(lod){let[n,best]=VALGTYPER[s.type],m=s.maal.trim(),l=s.visning==='liste',v=nyeste(),f=s.valg[s.valg.indexOf(v)-1],ud=!m?'':m+(!s.visvalg?'':l?best?' ved '+best+' '+v:' '+v:n?' ved '+n:'');ud=ud.trim();ud=ud&&ud[0].toUpperCase()+ud.slice(1);
+function målt(lod){let[n,best]=VALGTYPER[s.type],m=s.maal.replace(/\s+/g,' ').trim(),l=s.visning==='liste',v=nyeste(),f=s.valg[s.valg.indexOf(v)-1],ud=!m?'':m+(!s.visvalg?'':l?best?' ved '+best+' '+v:' '+v:n?' ved '+n:'');ud=ud.trim();ud=ud&&ud[0].toUpperCase()+ud.slice(1);
 let ænd=s.aendtekst&&s.visning!=='kurve'&&!(grup()&&(s.stabel||s.retning!=='lodret'))&&fyldt().some(q=>(l?[v]:s.valg).some(v=>ændring(q,v)));return ud+(ænd?(ud?'. ':'')+(l?'I parentes: '+NOTE()+' siden '+f:lod?'I parentes: '+NOTE()+' siden valget før':'Under årstallet: '+NOTE()+' siden valget før'):'')}
 
 /* ---------- Tekst ---------- */
@@ -432,10 +434,11 @@ let tester=false,omdøber='';
 function fællesfelter(){let d=pr.sharedSettings,fl=flere();for(let[m,egen,under]of[['titleMode','Overskrift','Underoverskrift på denne fane'],['descriptionMode','Forklaring','Forklaring på denne fane']]){let v=fl?d[m]:'egen',q=a=>document.querySelector('['+a+'='+m+']');
 q('data-faelles').hidden=!fl;q('data-delt').hidden=v==='egen'||v==='ingen';q('data-egen').hidden=v==='faelles'||v==='ingen';q('data-egen').firstChild.textContent=v==='begge'?under:egen}}
 function visFaner(){fællesfelter();let n=pr.tabs.length,L=udgiv(),st=L.length>1&&først(L).id;
-$('faner').innerHTML=pr.tabs.map(t=>{let a=t.id===pr.activeTabId,m=[!t.visible?'skjult':n>1&&!L.includes(t)?'ingen tal':'',t.id===st?'vises først':''].filter(Boolean).join(', ');
-return'<div class="fane'+(a?' valgt':'')+(t.visible?'':' skjult')+'" data-fane="'+t.id+'" draggable="'+(n>1&&t.id!==omdøber)+'">'+(t.id===omdøber?'<input id="fanenavn" maxlength="40" aria-label="Fanens navn" value="'+esc(t.name)+'">':'<button'+(a?' aria-current="true"':'')+' title="Dobbeltklik for at omdøbe">'+esc(t.name)+'</button>')+(m?'<small>'+m+'</small>':'')+(a&&t.id!==omdøber?'<button class="mere3" aria-haspopup="menu" aria-label="Administrér fanen '+esc(t.name)+'" title="Omdøb, flyt, skjul eller slet">⋯</button>':'')+'</div>'}).join('')+'<button id="nyfane" aria-haspopup="menu" aria-label="Ny fane" title="Ny fane">+</button>'}
+$('faner').classList.toggle('ene',n<2);/* Med kun én fane vises kun knappen til at tilføje en */
+$('faner').innerHTML=(n<2?[]:pr.tabs).map(t=>{let a=t.id===pr.activeTabId,m=[!t.visible?'skjult':n>1&&!L.includes(t)?'ingen tal':'',t.id===st?'vises først':''].filter(Boolean).join(', ');
+return'<div class="fane'+(a?' valgt':'')+(t.visible?'':' skjult')+'" data-fane="'+t.id+'" draggable="'+(n>1&&t.id!==omdøber)+'">'+(t.id===omdøber?'<input id="fanenavn" maxlength="40" aria-label="Fanens navn" value="'+esc(t.name)+'">':'<button'+(a?' aria-current="true"':'')+' title="Dobbeltklik for at omdøbe">'+esc(t.name)+'</button>')+(m?'<small>'+m+'</small>':'')+(a&&t.id!==omdøber?'<button class="mere3" aria-haspopup="menu" aria-label="Administrér fanen '+esc(t.name)+'" title="Omdøb, flyt, skjul eller slet">⋯</button>':'')+'</div>'}).join('')+'<button id="nyfane" aria-haspopup="menu" aria-label="Ny fane" title="Ny fane">'+(n<2?'+ Tilføj fane':'+')+'</button>'}
 /* Fanen er ikke en ændring af grafikken. Skiftet gemmes derfor uden at blive et trin i Fortryd */
-function skift(id){if(id===pr.activeTabId)return;commit();pr.activeTabId=id;s=aktiv().chart;åben='';hist[pos]=JSON.stringify(pr);lager();besked();sync()}
+function skift(id){if(id===pr.activeTabId)return;let top=()=>$('faner').getBoundingClientRect().top,før=top();commit();pr.activeTabId=id;s=aktiv().chart;åben='';hist[pos]=JSON.stringify(pr);lager();/* En besked bliver stående, så siden ikke hopper midt i et dobbeltklik. Fanelinjen holdes i ro, selv om panelet til venstre skifter højde */sync();scrollBy(0,top()-før)}
 function ændr(fn,t){commit();fn();s=aktiv().chart;åben='';besked(t);sync();commit()}
 const ledigt=()=>{let i=pr.tabs.length+1;while(pr.tabs.some(t=>t.name==='Grafik '+i))i++;return'Grafik '+i};
 const indsæt=t=>{pr.tabs.splice(pr.tabs.indexOf(aktiv())+1,0,t);pr.activeTabId=t.id};
@@ -454,10 +457,11 @@ document.body.append(d);d.style.left=clamp(b.left,6,Math.max(6,innerWidth-d.offs
 d.onkeydown=e=>{let a=[...d.querySelectorAll('button:enabled')],i=a.indexOf(document.activeElement);if(e.key==='Escape'||e.key==='Tab'){lukMenu();e.preventDefault();($(anker.id)||document.querySelector('.mere3'))?.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();a.at((i+(e.key==='ArrowDown'?1:-1))%a.length).focus()}}}
 const lukMenu=()=>$('menu')?.remove();addEventListener('pointerdown',e=>{if(!e.target.closest('#menu'))lukMenu()},true);addEventListener('scroll',()=>{if(Date.now()-åbnet>400)lukMenu()},true);addEventListener('resize',lukMenu);
 function fanemenu(anker){let a=aktiv(),i=pr.tabs.indexOf(a),n=pr.tabs.length,sy=synlige();menu(anker,[['Omdøb',()=>omdøb(a.id)],['Duplikér',duplikér],['Flyt til venstre',()=>flyt(a.id,i-1),!i],['Flyt til højre',()=>flyt(a.id,i+1),i===n-1],['Vis først for læseren',()=>ændr(()=>pr.defaultTabId=a.id),!a.visible||n<2||a.id===pr.defaultTabId],a.visible?['Skjul for læseren',()=>ændr(()=>a.visible=false),sy.length<2]:['Vis for læseren igen',()=>ændr(()=>a.visible=true)],['Slet',sletSpørg,n<2]])}
-$('faner').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.id==='nyfane')return menu(b,[['Ny tom grafik',tomFane],['Duplikér nuværende grafik',duplikér]]);if(b.className)return fanemenu(b);let id=b.parentNode.dataset.fane;if(e.detail===2)return omdøb(id);if(id!==pr.activeTabId){skift(id);document.querySelector('.fane.valgt>button').focus()}};
+/* Fanen tegnes om ved første klik, så browserens eget dobbeltklik kan ikke bruges */
+let sidst=['',0];$('faner').onclick=e=>{let b=e.target.closest('button')||e.target.closest('.fane')?.querySelector('button');if(!b)return;if(b.id==='nyfane')return menu(b,[['Ny tom grafik',tomFane],['Duplikér nuværende grafik',duplikér]]);if(b.className)return fanemenu(b);let id=b.parentNode.dataset.fane;let nu=Date.now(),to=sidst[0]===id&&nu-sidst[1]<500;sidst=[id,nu];if(to)return omdøb(id);if(id!==pr.activeTabId){skift(id);document.querySelector('.fane.valgt>button')?.focus({preventScroll:true})}};
 $('faner').oncontextmenu=e=>{let f=e.target.closest('.fane');if(!f||omdøber)return;e.preventDefault();skift(f.dataset.fane);fanemenu(document.querySelector('.mere3'))};
 $('faner').addEventListener('focusout',e=>{if(e.target.id==='fanenavn')navngiv(true)});
-$('faner').addEventListener('keydown',e=>{if(e.target.id==='fanenavn'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();navngiv(e.key==='Enter');document.querySelector('.fane.valgt>button').focus()}});
+$('faner').addEventListener('keydown',e=>{if(e.target.id==='fanenavn'&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();navngiv(e.key==='Enter');document.querySelector('.fane.valgt>button')?.focus()}});
 /* Træk og slip. På telefoner bruges menuen */
 let trukket='';const mærk=(f,e)=>{for(let x of document.querySelectorAll('.foer,.efter'))x.classList.remove('foer','efter');if(!f)return;let b=f.getBoundingClientRect(),ef=e.clientX>b.left+b.width/2;f.classList.add(ef?'efter':'foer');return ef};
 $('faner').addEventListener('dragstart',e=>{let f=e.target.closest?.('.fane');if(!f)return;trukket=f.dataset.fane;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',trukket)});
@@ -563,7 +567,7 @@ const VALG={pdf:['Aktuel fane','Alle aktive faner som separate sider'],html:['Ak
 document.querySelectorAll('[data-gem]').forEach(b=>b.onclick=()=>{let v=VALG[b.dataset.gem],n=fyldt().length;if(v&&(flereUd()||!n))menu(b,[[v[0],()=>gemFil(b,false),!n],[v[1],()=>gemFil(b,true),!flereUd()]]);else gemFil(b,false)});
 /* Kontrollerer en tilstand udefra. Returnerer en ren kopi eller null */
 function tjek(d){if(!d||d.v!==1||!Array.isArray(d.punkter)||!Array.isArray(d.valg))return null;let r=init(),t=(v,n)=>typeof v==='string'?v.slice(0,n):'',ob=v=>v&&typeof v==='object';
-for(let[k,n]of[['title',90],['legend',200],['maal',60],['kilde',90],['kredit',40]])r[k]=t(d[k],n);for(let k of['udvikling','plads','aendtekst'])r[k]=d[k]===true;r.visvalg=d.visvalg!==false;
+for(let[k,n]of[['title',90],['legend',200],['maal',300],['kilde',90],['kredit',40]])r[k]=t(d[k],n);for(let k of['udvikling','plads','aendtekst'])r[k]=d[k]===true;r.visvalg=d.visvalg!==false;
 document.querySelectorAll('select[data-s]').forEach(e=>{let k=e.dataset.s;if([...e.options].some(o=>o.value===d[k]))r[k]=d[k]});if(['soejler','kurve','liste'].includes(d.visning))r.visning=d.visning;r.gruppe=d.gruppe===true;r.stabel=d.stabel===true;r.hold=d.hold===true;r.visstak=d.visstak!==false;r.visforkl=d.visforkl!==false;if(/^#[0-9a-f]{6}$/i.test(d.egen))r.egen=d.egen;/* Projekter fra før 1.2 */if(d.farve===undefined){if(d.partifarver===true)r.farve='parti';else if([...$('farve').options].some(o=>o.value===d.color))r.farve=d.color}if(d.retning==='lodret')r.retning='lodret';if(r.enhed==='procent'&&r.aendring==='procent')r.aendring='antal';
 r.valg=[...new Set(d.valg.map(v=>t(v,12).trim()).filter(v=>v&&v!=='__proto__'))].slice(0,MAXV);if(r.valg.includes(d.listevalg))r.listevalg=d.listevalg;
 if(Array.isArray(d.lister))r.lister=d.lister.slice(0,20).filter(p=>ob(p)&&/^egen-[a-z0-9]{1,12}$/.test(p.id)&&/^#[0-9a-f]{6}$/i.test(p.farve)).map(p=>({id:p.id,fork:t(p.fork,8),navn:t(p.navn,50),farve:p.farve}));
