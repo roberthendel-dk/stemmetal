@@ -34,17 +34,21 @@ Søjler kan stå begge veje, ligesom i Tidslinje-værksted. Tal og noter bliver 
 
 På telefoner bliver den vandrette udgave selv lodret, når der er mere end syv valg, eller når en note er over 24 tegn.
 
-## Grupperede søjler
-Er der mindst to navne, kan du under "Flere politikere" vælge mellem to måder:
+## Grupperede og stablede søjler
+Er der mindst to navne, kan du under "Flere politikere" vælge mellem tre måder:
 
 - **Hver for sig:** hver politiker får sit eget felt. Bedst til at vise den enkeltes udvikling, og her er noterne med.
 - **Grupperet:** alle politikerne står samlet ved hvert valg. Bedst til at vise, hvem der fik flest hvornår. Farverne forklares øverst.
+- **Stablet:** politikerne ligger oven på hinanden, og hele søjlen er summen. Totalen står for enden af søjlen. Brug den kun, når det giver mening at lægge tallene sammen, fx et partis kandidater eller personlige stemmer og listestemmer.
+
+I stablede søjler tæller "stillede ikke op" som nul. Er et tal ikke oplyst, står der et spørgsmålstegn i stedet for totalen. Er et stykke for lille til sit tal, bliver tallet ikke skrevet, og det står i linjen over grafikken i appen. Ændringen siden valget før vises ikke.
 
 Er der ikke plads til tallene over søjlerne, bliver grafikken selv lodret, fx på telefoner. To til fire politikere er lettest at læse. Noter og partiskift vises ikke i grupperne, og ændringen siden valget før vises kun, når du har valgt lodret. Har to politikere samme partifarve, får den næste en lysere udgave.
 
 ## Farver
 Orange er standard. Du kan også vælge sort, blå, grøn, lilla, partiernes farver eller din egen farve. Farven gælder både søjler, kurver og stregen under overskriften.
 
+- Hver politiker kan få sin egen farve i feltet "Farve" under navnet. Tryk på ⋯ ud for et valg for at farve netop den søjle, fx det seneste valg. "Brug standard" og "Samme som resten" fjerner farven igen.
 - Er der flere kurver eller grupperede søjler, får den første den valgte farve og de næste hver sin, så de kan skelnes.
 - Med partiernes farver er stregen og dem uden parti orange.
 - En meget lys farve kan være svær at se på creme eller hvid bund.

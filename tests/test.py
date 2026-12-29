@@ -81,6 +81,22 @@ with sync_playwright() as p:
         h.set_viewport_size({'width':w,'height':1200}); h.goto(pathlib.Path(O,'embed-gruppe.html').as_uri()); h.wait_for_timeout(150); d=h.frames[1].evaluate('[document.documentElement.scrollHeight,innerHeight]'); assert abs(d[0]-d[1])<=2,(w,d)
         if w==375: h.screenshot(path=O+'gruppe-mobil.png')
     h.close(); g.reload(); g.click('[data-g="0"]'); g.click('[data-r=vandret]'); g.click('#eks')
+    # stablede søjler: delene passer til tallene, totalen er summen, og den udelades, når et tal mangler
+    g.click('#reset'); g.click('#ny'); g.click('[data-g="2"]'); g.click('#eks'); assert g.is_hidden('#faendring') and g.is_visible('#gnote')
+    for ret in ('vandret','lodret'):
+        g.click(f'[data-r={ret}]'); X=[x for x in g.evaluate("[...document.querySelectorAll('#paper g[data-valg]')].map(e=>[+K(s.punkter[e.dataset.i],e.dataset.valg),+e.querySelector('rect').getAttribute(s.retning==='lodret'?'width':'height')+1.5])")]; m0=max(X); assert len(X)==13 and all(abs(x[1]/m0[1]-x[0]/m0[0])<.004 for x in X),X
+        assert all('>%s<'%t in T() for t in ('792','1.110','2.024','2.898','3.474')); kant(('stabel',ret)); g.locator('#paper svg').screenshot(path=O+f'stabel-{ret}.png'); gem('pdf',f'stabel-{ret}.pdf')
+    g.fill('#punkter>li[data-n="1"] input[data-valg="2025"]',''); assert '>3.474<' not in T() and '>2.884<' not in T() and '>?<' in T() and 'mindst ét af tallene' in T(); kant('stabel mangler'); g.reload(); assert g.get_attribute('[data-g="2"]','aria-pressed')=='true'
+    assert g.evaluate("['#000000','#ffffff','#00583C','#f58b1b'].map(påFarve)")==['#ffffff','#000000','#ffffff','#000000']
+    g.click('[data-g="0"]'); g.click('[data-r=vandret]'); g.click('#eks')
+    # farve til én politiker og til én søjle
+    g.click('#reset'); g.click('#eks'); C=lambda:g.evaluate("s.valg.map(v=>farve(s.punkter[0],v))"); FP='#punkter>li[data-n="0"] [data-p=f]'
+    assert C()==['#f58b1b']*5 and g.input_value(FP)=='#f58b1b' and g.locator('[data-std=""]').is_hidden(); g.fill(FP,'#112233'); assert C()==['#112233']*5
+    g.click('[data-mere="2025"]'); assert g.input_value('[data-c=f]')=='#112233'; g.fill('[data-c=f]','#c0ffee'); assert C()==['#112233']*4+['#c0ffee'] and '#c0ffee' in T(); g.locator('#paper svg').screenshot(path=O+'farver.png'); g.locator('#punkter>li').first.screenshot(path=O+'farvekort.png'); f=T(); g.reload(); assert T()==f
+    g.click('[data-std=""]'); assert C()==['#f58b1b']*4+['#c0ffee']; g.click('[data-mere="2025"]'); g.click('[data-std="2025"]'); assert C()==['#f58b1b']*5
+    g.click('#ny'); g.click('[data-g="2"]'); g.click('#eks'); g.fill(FP,'#112233'); assert g.evaluate("gruppefarver(fyldt())[0]")=='#112233' and T().count('fill="#112233"')==6
+    assert g.evaluate("tjek({v:1,valg:['2021'],punkter:[{f:'red',t:{'2021':{k:1,f:'\"><b'}}}]}).punkter[0]")=={'n':'','p':'','f':'','stor':False,'t':{'2021':{'k':1,'p':'','u':'','f':''}}}
+    g.click('[data-g="0"]'); g.click('#eks')
     # lokalliste
     g.select_option('#farve','parti')
     g.click('summary'); g.click('#nyliste'); g.fill('[data-f=fork]','L'); g.fill('[data-f=navn]','Lokallisten'); g.keyboard.press('Tab'); g.click('b >> nth=0'); g.select_option('#punkter>li[data-n="0"] [data-p=p]',label='L · Lokallisten'); assert 'Anna Eksempel (L)' in T() and '#6b7280' in T()
@@ -109,7 +125,7 @@ with sync_playwright() as p:
         for v in ('soejler','kurve','liste','lodret'):
             vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); kant((n,m,v))
         if n>1:
-            for ret in ('vandret','lodret'): g.click(f'[data-r={ret}]') if g.is_visible('#fretning') else None; g.evaluate("()=>{s.gruppe=true;show()}"); kant((n,m,'gruppe',ret))
+            for ret in ('vandret','lodret'): g.click(f'[data-r={ret}]') if g.is_visible('#fretning') else None; g.evaluate("()=>{s.gruppe=true;show()}"); kant((n,m,'gruppe',ret)); g.evaluate("()=>{s.stabel=true;show()}"); kant((n,m,'stabel',ret)); g.evaluate('()=>{s.stabel=false}')
             g.evaluate('()=>{s.gruppe=false;show()}')
         for v in ('soejler','kurve','liste'):
             vis(v)
