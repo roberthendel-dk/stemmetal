@@ -48,6 +48,27 @@ I stablede søjler tæller "stillede ikke op" som nul. Er et tal ikke oplyst, st
 
 Er der ikke plads til tallene over søjlerne, bliver grafikken selv lodret, fx på telefoner. To til fire politikere er lettest at læse. Noter og partiskift vises ikke i grupperne, og ændringen siden valget før vises kun, når du har valgt lodret. Har to politikere samme partifarve, får den næste en lysere udgave.
 
+## Faner
+Flere grafikker kan samles i én, som læseren skifter imellem med faner. Linjen med faner står lige over grafikken.
+
+- **Ny fane:** tryk på + og vælg en tom grafik eller en kopi af den nuværende. En kopi er helt uafhængig af originalen.
+- **Skift:** klik på en fane. Panelet til venstre viser altid den aktive fane. Alt bliver gemt, når du skifter.
+- **Omdøb:** dobbeltklik på navnet. Fanens navn er uafhængigt af grafikkens overskrift.
+- **Flyt:** træk fanen, eller brug ⋯. På telefoner bruges ⋯.
+- **⋯ på den aktive fane** kan også vælge, hvilken fane læseren ser først, og skjule, vise, duplikere eller slette den. En skjult fane bliver i projektet, men kommer ikke med ud.
+
+En fane uden tal kommer ikke med ud, før den har fået et tal. Er der kun én fane at vise, er fanelinjen væk, og grafikken ser ud som uden faner.
+
+**Overskrift og forklaring** kan være egen på hver grafik, fælles over alle faner, begge dele eller ingen. Valgene kommer frem, når der er mindst to synlige faner.
+
+**Test embed-kode** viser nøjagtig den kode, som "Kopiér embed-kode" giver som standard. "Vis mobiludgave" har også fanerne med.
+
+**Eksport:** SVG og PNG er altid den aktuelle fane. PDF kan have alle faner som hver sin side, og HTML kan rumme den samlede grafik. I vinduet med embed-koden kan du vælge kun at kopiere den aktuelle fane.
+
+Højden på den indsatte grafik passer til den højeste fane, så intet bliver skåret af. Under lavere grafikker er der derfor lidt luft. Er der mange faner, bliver de brudt over flere linjer. På telefoner er to til fire korte navne lettest at bruge.
+
+"Ny grafik" og "Vis et eksempel" gælder kun den aktive fane. "Åbn projekt" erstatter alle faner. Projektfiler fra før version 2.0 åbnes som én fane, men filer fra 2.0 kan ikke åbnes i ældre versioner.
+
 ## Farver
 Orange er standard. Du kan også vælge grå, sort, din egen farve, partiernes farver, blå, grøn eller lilla. Farven gælder både søjler, kurver og stregen under overskriften.
 
@@ -98,9 +119,11 @@ Partiet kan skrives som forkortelse, navn eller listebogstav. Er der fejl i én 
 | Type | Brug |
 |---|---|
 | Kun den viste grafik, iframe | Standard. Uden scripts. Er pladsen under 600 pixel, vises den smalle udgave |
-| Tilpasser sig skærmen | Samme, men som ren HTML og SVG uden iframe. Fjerner CMS'et `<style>`, vises den brede udgave altid |
+| Tilpasser sig skærmen | Samme, men som ren HTML og SVG uden iframe. Med faner skal CMS'et også tillade radiofelter og `<style>`. Fjerner CMS'et `<style>`, vises den brede udgave altid |
 | Ren SVG | Kræver, at CMS'et tillader SVG |
 | Iframe uden mobiludgave | Reserve, hvis standardkoden ikke vises rigtigt |
+
+Med flere faner kan man vælge de to første. Fanerne er lavet med radiofelter og CSS og virker med `sandbox=""`.
 
 ## Begrænsninger
 Der er plads til 40 navne og 12 valg. PDF bruger standardskriften Helvetica uden at indlejre den.
@@ -109,4 +132,4 @@ Der er plads til 40 navne og 12 valg. PDF bruger standardskriften Helvetica uden
 `VERSION`, `KREDIT` og `FONT` står øverst i scriptet, partierne i `PARTIER`, valgtyper og valgår i `VALGTYPER` og målene i `FORM`.
 
 ## Test
-`python3 tests/test.py` kræver Python-pakken `playwright` og Chrome.
+`python3 tests/test.py` og `python3 tests/faner.py` kræver Python-pakken `playwright` og Chrome.
