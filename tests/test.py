@@ -104,6 +104,10 @@ with sync_playwright() as p:
     X=g.evaluate("[...document.querySelectorAll('#paper g[data-valg]')].map(e=>[K(s.punkter[e.dataset.i],e.dataset.valg),+e.querySelector('rect').getAttribute('width')+1.5])"); m0=max(X); assert len(X)==20 and all(abs(x[1]/m0[1]-x[0]/m0[0])<.004 for x in X)
     g.select_option('#farve','parti'); assert g.evaluate("new Set(gruppefarver(fyldt())).size")==4; kant('hold parti'); g.locator('#paper svg').screenshot(path=O+'hold-parti.png'); g.select_option('#farve','#f58b1b')
     g.fill('#punkter>li[data-n="1"] [data-p=s]','Listen'); assert g.evaluate("stakke(fyldt()).map(e=>e[0])")==['S','Listen','V'] and '>Listen<' in T() and g.get_attribute('#punkter>li[data-n="2"] [data-p=s]','placeholder')=='V'; kant('hold tre'); g.locator('#paper svg').screenshot(path=O+'hold-tre.png'); f=T(); igen(); assert T()==f
+    # farveforklaringen kan skjules i alle tre slags grupper, men navnene er stadig i teksten til skærmlæsere
+    for gr in '123':
+        g.click(f'[data-g="{gr}"]')
+        for ret in ('vandret','lodret'): g.click(f'[data-r={ret}]'); assert 'Anna Eksempel (S)</text>' in T(); g.uncheck('[data-s=visforkl]'); assert 'Anna Eksempel (S)</text>' not in T() and 'Anna Eksempel (S)' in T() and 'siden 2009' not in T(); kant(('uden forklaring',gr,ret)); g.locator('#paper svg').screenshot(path=O+f'uden-forkl-{gr}-{ret}.png'); g.check('[data-s=visforkl]')
     # søjlernes navne kan skjules, og med kun én søjle forsvinder de af sig selv
     for ret in ('vandret','lodret'): g.click(f'[data-r={ret}]'); assert '>Listen<' in T(); g.uncheck('[data-s=visstak]'); assert '>Listen<' not in T() and '>V<' not in T() and 'I alt Listen' not in T(); kant(('uden navne',ret)); g.locator('#paper svg').screenshot(path=O+f'uden-navne-{ret}.png'); g.check('[data-s=visstak]')
     g.evaluate("()=>{var gem=JSON.stringify(s);window.gem=gem;for(let q of s.punkter){q.p='';q.s=''}show()}"); assert '>Andre<' not in T() and 'Andre' not in T(); g.evaluate("()=>{s=JSON.parse(window.gem);sync()}"); assert '>Listen<' in T()

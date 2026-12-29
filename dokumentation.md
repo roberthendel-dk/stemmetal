@@ -42,6 +42,8 @@ Er der mindst to navne, kan du under "Flere politikere" vælge mellem fire måde
 - **Stablet:** politikerne ligger oven på hinanden, og hele søjlen er summen. Totalen står for enden af søjlen. Brug den kun, når det giver mening at lægge tallene sammen, fx et partis kandidater eller personlige stemmer og listestemmer.
 - **Stablet i grupper:** flere stablede søjler side om side ved hvert valg. Dem fra samme parti ligger i samme søjle. Skriv et andet navn i feltet "Søjle" ved en politiker for at bestemme selv, fx "Rød blok". De, der har samme navn i feltet, bliver stablet sammen. Fjern fluebenet ved "Vis søjlernes navne" for at skjule navnene ud for søjlerne. Er der kun én søjle ved hvert valg, vises et automatisk navn ikke.
 
+Fjern fluebenet ved "Vis farveforklaring med navne" for at skjule navnene øverst. Den samlede udvikling står samme sted og forsvinder også. Skriv så i overskriften eller forklaringen, hvad farverne betyder.
+
 Med partiernes farver får politikere fra samme parti hver sin nuance af partifarven.
 
 I stablede søjler tæller "stillede ikke op" som nul. Er et tal ikke oplyst, står der et spørgsmålstegn i stedet for totalen. Er et stykke for lille til sit tal, bliver tallet ikke skrevet, og det står i linjen over grafikken i appen. Ændringen siden valget før vises ikke.
