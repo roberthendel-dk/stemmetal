@@ -81,7 +81,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.6',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40,MAXV=12;
+const VERSION='1.7',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40,MAXV=12;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -133,7 +133,7 @@ const txt=(x,y,t,z,b,c,ekstra='')=>'<text x="'+x+'" y="'+ +y.toFixed(1)+'" font-
 const passer=(ts,b,z,fed,min=8)=>{while(z>min&&ts.some(t=>width(t,z,fed)>b*.97))z-=.5;return z};
 
 /* ---------- Tegning. form: smal eller bred. Alle akser begynder ved 0, så højder og længder kan sammenlignes ---------- */
-const FORM={smal:{w:448,z:17,lh:23,tz:20,kz:11},bred:{w:760,z:18,lh:25,tz:26,kz:12}},SORT='#231f20',GRÅ='#5f5852',SVAG='#cbbfb0',STREG='#dcd4c8';
+const FORM={smal:{w:448,z:17,lh:23,tz:20,kz:10},bred:{w:760,z:18,lh:25,tz:26,kz:10}},SORT='#231f20',GRÅ='#5f5852',SVAG='#cbbfb0',STREG='#dcd4c8';
 const form=()=>s.bredde;
 const grund=()=>s.farve==='parti'?'#f58b1b':s.farve==='egen'?s.egen:s.farve;
 /* Flere kurver i samme farve kan ikke skelnes. Derfor får den første den valgte farve og de næste hver sin */
