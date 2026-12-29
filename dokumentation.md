@@ -52,6 +52,9 @@ Orange er standard. Du kan også vælge sort, blå, grøn, lilla, partiernes far
 - **Ændring siden valget før** står under årstallet i vandrette søjler og i parentes i lodrette søjler og på ranglisten. Mangler der et tal ved valget lige før, vises ingen ændring.
 - Ved procent er ændringen altid i procentpoint.
 
+## Linjen over tallene
+Linjen, fx "Personlige stemmer ved kommunalvalg. I parentes: ændring siden valget før", styres af feltet "Tallene viser". Slet teksten i feltet, så forsvinder hele linjen. Skriv så selv i forklaringen, hvad tallene viser, hvis det ikke fremgår af overskriften.
+
 ## Noter og partiskift
 Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Bliver borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Partiet står under årstallet, og har du valgt partiernes farver, får søjlen eller kurven det partis farve. I lodrette søjler står partiets fulde navn også.
 

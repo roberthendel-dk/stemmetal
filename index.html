@@ -57,7 +57,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <label id="faendring">Ændring siden valget før<select data-s="aendring"><option value="ingen">Vis ikke</option><option value="antal">I antal</option><option value="procent">I procent</option></select></label>
 <label id="ftop">Hvor mange på listen<select data-s="top"><option value="0">Alle</option><option value="5">De 5 øverste</option><option value="10">De 10 øverste</option><option value="15">De 15 øverste</option><option value="20">De 20 øverste</option></select></label>
 <label id="fraekke">Antal pr. række<select data-s="raekke"><option value="0">Automatisk</option><option>1</option><option>2</option><option>3</option></select></label>
-<label>Tallene viser<input data-s="maal" maxlength="60" placeholder="Fx: Personlige stemmer"></label>
+<label>Tallene viser<input data-s="maal" maxlength="60" placeholder="Tomt felt: linjen vises ikke"></label>
 <label>Bredde<select data-s="bredde"><option value="bred">Bred, som hele spalten</option><option value="smal">Smal, som en faktaboks</option></select></label>
 <label>Baggrund<select data-s="bg"><option value="#fcf9f4">Creme</option><option value="#ffffff">Hvid</option></select></label>
 <details class="lab"><summary>Lokallister og andre partier</summary><div id="lister"></div><button id="nyliste">+ Tilføj liste</button></details>
@@ -78,7 +78,7 @@ article footer{margin-top:14px}#version{text-align:center;margin:0;padding:18px 
 <script>
 'use strict';
 /* Versionsnummer og standardkredit rettes her */
-const VERSION='1.2',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40,MAXV=12;
+const VERSION='1.3',KREDIT='Grafik: Robert Hendel',FONT='Helvetica,Arial,sans-serif',MAXP=40,MAXV=12;
 const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
@@ -112,7 +112,8 @@ const ender=q=>{let v=s.valg.filter(v=>K(q,v)!==null);return[v[0],v.at(-1)]};
 function samlet(q){let[a,b]=ender(q);if(!s.udvikling||a===b)return'';let x=K(q,a),y=K(q,b),d=plus(y-x),st=s.enhed==='stemmer',p=st?pct(x,y):'';
 return'Fra '+fmt(x)+(st?' i ':' procent i ')+a+' til '+fmt(y)+(st?' i ':' procent i ')+b+': '+(y===x?'uændret':d+(st?p?' ('+p+')':'':' procentpoint'))}
 const NOTE=()=>s.enhed==='procent'?'ændring i procentpoint':'ændring';
-function målt(lod){let[n,best]=VALGTYPER[s.type],m=s.maal.trim(),l=s.visning==='liste',v=nyeste(),f=s.valg[s.valg.indexOf(v)-1],ud=m+(l?best?' ved '+best+' '+v:' '+v:n?' ved '+n:'');ud=ud.trim();ud=ud&&ud[0].toUpperCase()+ud.slice(1);
+/* Linjen over tallene. Er feltet tomt, vises hele linjen ikke */
+function målt(lod){if(!s.maal.trim())return'';let[n,best]=VALGTYPER[s.type],m=s.maal.trim(),l=s.visning==='liste',v=nyeste(),f=s.valg[s.valg.indexOf(v)-1],ud=m+(l?best?' ved '+best+' '+v:' '+v:n?' ved '+n:'');ud=ud.trim();ud=ud&&ud[0].toUpperCase()+ud.slice(1);
 let ænd=s.visning!=='kurve'&&fyldt().some(q=>(l?[v]:s.valg).some(v=>ændring(q,v)));return ud+(ænd?(ud?'. ':'')+(l?'I parentes: '+NOTE()+' siden '+f:lod?'I parentes: '+NOTE()+' siden valget før':'Under årstallet: '+NOTE()+' siden valget før'):'')}
 
 /* ---------- Tekst ---------- */
@@ -129,14 +130,14 @@ const txt=(x,y,t,z,b,c,ekstra='')=>'<text x="'+x+'" y="'+ +y.toFixed(1)+'" font-
 const passer=(ts,b,z,fed,min=8)=>{while(z>min&&ts.some(t=>width(t,z,fed)>b*.97))z-=.5;return z};
 
 /* ---------- Tegning. form: smal eller bred. Alle akser begynder ved 0, så højder og længder kan sammenlignes ---------- */
-const FORM={smal:{w:448,z:17,lh:23,tz:20,kz:12},bred:{w:760,z:18,lh:25,tz:26,kz:14}},SORT='#231f20',GRÅ='#5f5852',SVAG='#cbbfb0',STREG='#dcd4c8';
+const FORM={smal:{w:448,z:17,lh:23,tz:20,kz:11},bred:{w:760,z:18,lh:25,tz:26,kz:12}},SORT='#231f20',GRÅ='#5f5852',SVAG='#cbbfb0',STREG='#dcd4c8';
 const form=()=>s.bredde;
 const grund=()=>s.farve==='parti'?'#f58b1b':s.farve==='egen'?s.egen:s.farve;
 /* Flere kurver i samme farve kan ikke skelnes. Derfor får den første den valgte farve og de næste hver sin */
 const KURVER=['#231f20','#0064af','#007365','#7745b4','#c2185b'];
 function farve(q,v){if(s.punkter.some(o=>o.stor)&&!q.stor)return SVAG;if(s.farve==='parti')return partiVed(q,v)?.farve||grund();let P=fyldt();if(s.visning!=='kurve'||P.length<2)return grund();let F=[grund(),...KURVER.filter(f=>f!==grund().toLowerCase())];return F[P.indexOf(q)%F.length]}
 const midt=' text-anchor="middle"',rekt=(x,y,w,h,c)=>'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+c+'"/>';
-const enhed=k=>s.enhed==='procent'?' procent':/stemme/i.test(s.maal)?k===1?' stemme':' stemmer':'';
+const enhed=k=>s.enhed==='procent'?' procent':!s.maal.trim()||/stemme/i.test(s.maal)?k===1?' stemme':' stemmer':'';
 const hint=(q,v)=>{let k=celle(q,v).k,p=partiVed(q,v),n=kort(q)+(p&&p.fork&&kort(q)!==p.navn?' ('+p.fork+')':'');return n+', '+v+': '+(k===null?'ikke oplyst':k==='-'?'stillede ikke op':fmt(k)+enhed(k))+(celle(q,v).u?'. '+celle(q,v).u:'')};
 /* Valgår, hvor mindst én har et tal. Er der huller imellem, bliver de stående */
 function viste(P){let i=s.valg.map((v,i)=>P.some(q=>K(q,v)!==null)?i:-1).filter(i=>i>=0);return i.length?s.valg.slice(i[0],i.at(-1)+1):[]}
@@ -325,7 +326,7 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!(e.ct
 document.querySelector('aside').addEventListener('input',e=>{let k=e.target.dataset.s;if(!k)return;if(k==='type'||k==='enhed')commit();s[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
 if(k==='type'){let tom=!s.punkter.some(q=>Object.values(q.t).some(c=>c.k!==null));if(tom){s.valg=[...VALGTYPER[s.type][2]];s.listevalg='';besked()}else besked('Valgårene er ikke ændret, fordi der allerede er skrevet tal.');sync()}
 /* Tal, der ikke passer til enheden, fjernes og regnes ikke om */
-if(k==='enhed'){let n=0;for(let q of s.punkter)for(let c of Object.values(q.t))if(typeof c.k==='number'&&(s.enhed==='procent'?c.k>100:c.k%1)){c.k=null;n++}if(Object.values(MAAL).includes(s.maal.trim())||!s.maal.trim())s.maal=MAAL[s.enhed];if(s.enhed==='procent'&&s.aendring==='procent')s.aendring='antal';
+if(k==='enhed'){let n=0;for(let q of s.punkter)for(let c of Object.values(q.t))if(typeof c.k==='number'&&(s.enhed==='procent'?c.k>100:c.k%1)){c.k=null;n++}if(Object.values(MAAL).includes(s.maal.trim()))s.maal=MAAL[s.enhed];if(s.enhed==='procent'&&s.aendring==='procent')s.aendring='antal';
 besked(n?(n===1?'Ét tal kan':n+' tal kan')+' ikke være '+(s.enhed==='procent'?'procent':'stemmer')+' og er fjernet. Brug Fortryd, hvis det var en fejl.':'');sync()}
 if(k==='aendring')liste();show();commitSnart()});
 document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{s.retning=b.dataset.r;if(s.retning==='lodret'&&s.raekke==='3')s.raekke='0';sync();commit()});

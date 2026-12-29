@@ -43,6 +43,8 @@ with sync_playwright() as p:
     vis('soejler'); g.click('[data-r=lodret]'); H=g.evaluate("[...document.querySelectorAll('#paper rect[fill=\"#F04D46\"]')].map(e=>+e.getAttribute('width'))"); assert len(H)==3 and all(abs(h/H[-1]-k/1874)<.002 for h,k in zip(H,[1204,1688,1874])),H
     assert 'Socialistisk Folkeparti · Ikke valgt' in T() and 'Stillede ikke op' in T() and 'I parentes: ændring siden valget før' in T(); kant('lodret'); g.click('[data-r=vandret]'); assert 'Under årstallet' in T()
     assert not g.evaluate("erLodret('smal')"); g.evaluate("()=>{s.punkter[0].t['2021'].u='Blev borgmester efter et konstituerende møde, der varede hele natten'}"); assert g.evaluate("erLodret('smal')&&!erLodret('bred')"); kant('lang note'); g.click('#undo')
+    # tomt felt fjerner hele linjen over tallene, også når enheden skifter
+    M=g.input_value('[data-s=maal]'); g.click('[data-r=lodret]'); g.fill('[data-s=maal]',''); assert 'ommunalvalg' not in T() and 'parentes' not in T() and '(+' in T(); kant('uden linje'); g.locator('#paper svg').screenshot(path=O+'uden.png'); g.fill('[data-s=maal]',M); g.click('[data-r=vandret]')
     # valgår
     g.fill('#valgtekst','2005'); g.click('#nytvalg button'); assert g.evaluate('s.valg')[0]=='2005'; g.click('[data-fjernvalg="2009"]'); assert g.is_visible('#msg') and '2009' not in g.evaluate('s.valg'); g.click('#undo'); assert g.evaluate(K)[0][:2]==[None,412]
     g.select_option('[data-s=type]','fv'); assert g.is_visible('#msg') and '2025' in g.evaluate('s.valg'); g.click('#reset'); g.select_option('[data-s=type]','fv'); assert g.evaluate('s.valg')==['2011','2015','2019','2022','2026']; g.click('#reset')
