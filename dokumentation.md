@@ -49,10 +49,10 @@ I stablede søjler tæller "stillede ikke op" som nul. Er et tal ikke oplyst, st
 Er der ikke plads til tallene over søjlerne, bliver grafikken selv lodret, fx på telefoner. To til fire politikere er lettest at læse. Noter og partiskift vises ikke i grupperne, og ændringen siden valget før vises kun, når du har valgt lodret. Har to politikere samme partifarve, får den næste en lysere udgave.
 
 ## Farver
-Orange er standard. Du kan også vælge sort, blå, grøn, lilla, partiernes farver eller din egen farve. Farven gælder både søjler, kurver og stregen under overskriften.
+Orange er standard. Du kan også vælge grå, sort, din egen farve, partiernes farver, blå, grøn eller lilla. Farven gælder både søjler, kurver og stregen under overskriften.
 
 - Hver politiker kan få sin egen farve i feltet "Farve" under navnet. Tryk på ⋯ ud for et valg for at farve netop den søjle, fx det seneste valg. "Brug standard" og "Samme som resten" fjerner farven igen.
-- Er der flere kurver eller grupperede søjler, får den første den valgte farve og de næste hver sin, så de kan skelnes.
+- Er der flere kurver eller grupperede søjler, får den første den valgte farve. Med orange bliver nummer to grå og nummer tre sort. Derefter følger blå, grøn og lilla, indtil du selv vælger farver ved navnene.
 - Med partiernes farver er stregen og dem uden parti orange.
 - En meget lys farve kan være svær at se på creme eller hvid bund.
 

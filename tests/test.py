@@ -108,6 +108,8 @@ with sync_playwright() as p:
     g.click('[data-g="0"]'); g.click('[data-r=vandret]'); igen()
     # en gammel fane må ikke skrive oven i en nyere
     igen(); g2=c.new_page(); g2.goto(APP); g.fill('[data-s=title]','Nyeste'); g.wait_for_timeout(600); g2.close(run_before_unload=True); g.wait_for_timeout(300); assert 'Nyeste' in g.evaluate("localStorage.getItem('stemmetals-vaerksted')")
+    # rækkefølgen er orange, grå, sort
+    assert g.evaluate("(()=>{let f=s.farve;s.farve='#f58b1b';let r=gruppefarver([nyt(),nyt(),nyt()]);s.farve='#231f20';r.push(...gruppefarver([nyt(),nyt(),nyt()]));s.farve=f;return r})()")==['#f58b1b','#7d7873','#231f20','#231f20','#f58b1b','#7d7873']
     # farve til én politiker og til én søjle
     g.click('#reset'); g.click('#eks'); C=lambda:g.evaluate("s.valg.map(v=>farve(s.punkter[0],v))"); FP='#punkter>li[data-n="0"] [data-p=f]'
     assert C()==['#f58b1b']*5 and g.input_value(FP)=='#f58b1b' and g.locator('[data-std=""]').is_hidden(); g.fill(FP,'#112233'); assert C()==['#112233']*5
@@ -140,7 +142,7 @@ with sync_playwright() as p:
     FYLD="""([n,m,max])=>{let v=[...Array(m)].map((_,i)=>String(1981+i*4));s={...init(),title:'En overskrift, der er så lang, at den skal deles over to linjer',legend:'Opdigtet eksempel',valg:v,aendring:'antal',aendtekst:true,plads:true,kilde:'Kilde: Opdigtede tal fra en meget lang kildeangivelse til test',punkter:[...Array(n)].map((_,i)=>({n:i%3?'Kandidat Nummer '+i:'Anne-Margrethe Opdigtet Speciallægepraksis '+i,p:['S','V','SF','S'][i%4],stor:false,t:Object.fromEntries(v.map((x,j)=>[x,{k:(i+j)%7===5?'-':(i+j)%11===9?null:Math.round(max*(.5+.5*Math.sin(i+j))),p:j<2&&i%5===1?'LA':'',u:j%3?'':'Valgt til borgmester'}]))}))};sync();commit()}"""
     for n,m,mx in ((1,12,123456),(2,5,99999),(3,4,1800),(4,5,1800),(7,8,250),(12,6,30000),(40,5,1200)):
         igen(); g.evaluate(FYLD,[n,m,mx]) # Chrome bremser mange downloads fra samme side
-        assert n==1 or g.evaluate("(()=>{s.visning='kurve';return new Set(fyldt().map(q=>farve(q,'1981'))).size})()")==min(n,6)
+        assert n==1 or g.evaluate("(()=>{s.visning='kurve';return new Set(fyldt().map(q=>farve(q,'1981'))).size})()")==min(n,7)
         for v in ('soejler','kurve','liste','lodret'):
             vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); kant((n,m,v))
         if n>1:
