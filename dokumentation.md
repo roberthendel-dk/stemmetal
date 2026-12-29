@@ -1,0 +1,79 @@
+---
+title: Dokumentation til Stemmetals-værksted
+---
+
+# Dokumentation til Stemmetals-værksted
+
+[Åbn Stemmetals-værksted](index.html)
+
+Hele appen er én fil, `index.html`, som åbnes i en browser og virker offline. Intet bliver sendt til en server.
+
+## Sådan bruges den
+1. Vælg visning: Søjler, Kurve eller Rangliste.
+2. Vælg valgtype. De seneste valgår står klar. Fjern dem, du ikke skal bruge, eller tilføj andre.
+3. Skriv navn, parti og stemmetal. Enter går til næste tal.
+4. Skriv overskrift og kilde.
+5. Vælg "Kopiér embed-kode", eller gem som SVG, PNG, PDF eller HTML. "Gem projekt" gemmer en fil, der kan åbnes igen.
+
+"Vis et eksempel" viser en opdigtet grafik i den valgte visning. Det seneste arbejde bliver gemt i browseren på den computer, du bruger.
+
+## De tre visninger
+| Visning | Bedst til |
+|---|---|
+| Søjler | Én eller få politikere fra valg til valg. Flere får hvert sit felt med samme skala, så de kan sammenlignes |
+| Kurve | Udviklingen for to til seks politikere eller partier |
+| Rangliste | Mange kandidater ved samme valg, flest stemmer øverst |
+
+Tallene er de samme i alle tre, så du kan skifte frem og tilbage. Akserne begynder altid ved 0. Der er lige langt mellem valgene, også når der er forskel på antallet af år.
+
+## Tal
+- Skriv `1204` eller `1.204`. Procent skrives `12,5`.
+- En bindestreg betyder, at personen ikke stillede op.
+- Et tomt felt betyder, at tallet ikke er oplyst. Valg uden tal før det første og efter det sidste kommer ikke med.
+- Kan et tal ikke læses, bliver feltet rødt, og tallet kommer ikke med. Appen gætter ikke.
+
+## Udvikling og ændring
+- **Vis den samlede udvikling** skriver forskellen fra det første til det sidste tal, fx "Fra 412 i 2009 til 1.874 i 2025: +1.462 (+355 %)".
+- **Ændring siden valget før** står under årstallet eller i parentes på ranglisten. Mangler der et tal ved valget lige før, vises ingen ændring.
+- Ved procent er ændringen altid i procentpoint.
+
+## Noter og partiskift
+Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Søjlen eller kurven får det partis farve.
+
+## Partier
+Partierne, forkortelserne og farverne er de samme som i Politiske afstemninger. Lokallister tilføjes under "Lokallister og andre partier". Er navnefeltet tomt, bruges partiets navn, så grafikken også kan vise partiernes stemmer. Har to kurver samme farve, bliver den ene stiplet. **Fremhæv** gør de andre grå.
+
+## Indsæt fra tekst
+```
+Fornavn Efternavn (S)
+2017: 812
+2021: 1.204, Valgt
+2025: 1.874, Borgmester
+```
+
+Kolonner fra et regneark virker også, når øverste række er overskrifter: Navn, Parti, 2017, 2021, 2025. Til ranglisten er `Fornavn Efternavn (S): 1.874` nok. Tallet hører så til det valg, der er valgt til ranglisten, ellers det nyeste.
+
+Partiet kan skrives som forkortelse, navn eller listebogstav. Er der fejl i én linje, bliver intet sat ind. Findes navnet i forvejen, bliver tallene føjet til det.
+
+## Find tallene
+- [Statistikbanken](https://www.statistikbanken.dk) har tabeller med valgte kandidaters personlige stemmer ved kommunalvalg, fx KV09PERS og KV25PERS. De har kun dem, der blev valgt. Kandidater, der ikke blev valgt, skal findes i kommunens eller KOMBITs valgresultater.
+- Personlige stemmer ved folketingsvalget 2026 står i tabellen FV26TOTA.
+- Vær opmærksom på, om tallet er personlige stemmer eller stemmer i alt, hvor der også er listestemmer.
+- Stemmetal fra forskellige slags valg kan ikke sammenlignes direkte. Ved regionsrådsvalget i 2025 var der fire regioner mod fem i 2021.
+
+## Embed-koder
+| Type | Brug |
+|---|---|
+| Kun den viste grafik, iframe | Standard. Uden scripts. Er pladsen under 600 pixel, vises den smalle udgave |
+| Tilpasser sig skærmen | Samme, men som ren HTML og SVG uden iframe. Fjerner CMS'et `<style>`, vises den brede udgave altid |
+| Ren SVG | Kræver, at CMS'et tillader SVG |
+| Iframe uden mobiludgave | Reserve, hvis standardkoden ikke vises rigtigt |
+
+## Begrænsninger
+Der er plads til 40 navne og 12 valg. PDF bruger standardskriften Helvetica uden at indlejre den.
+
+## Ret i koden
+`VERSION`, `KREDIT` og `FONT` står øverst i scriptet, partierne i `PARTIER`, valgtyper og valgår i `VALGTYPER` og målene i `FORM`.
+
+## Test
+`python3 tests/test.py` kræver Python-pakken `playwright` og Chrome.

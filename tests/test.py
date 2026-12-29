@@ -1,0 +1,90 @@
+"""Browsertest af Stemmetals-værksted. Kræver Python-pakken playwright og Chrome. Kør: python3 tests/test.py"""
+from playwright.sync_api import sync_playwright
+import tempfile,pathlib
+APP=(pathlib.Path(__file__).parent.parent/'index.html').as_uri(); O=tempfile.mkdtemp()+'/'
+KANT="""fo=>{let d=document.createElement('div');d.style.width=FORM[fo].w+'px';d.innerHTML=tegnAlt(fo).t;document.body.append(d);let w=FORM[fo].w,o=d.getBoundingClientRect(),T=[...d.querySelectorAll('text')].map(t=>{let b=t.getBoundingClientRect();return{t:t.textContent,x:b.x-o.x,y:b.y-o.y,w:b.width,h:b.height}});d.remove();
+let ud=T.filter(b=>b.x<36||b.x+b.w>w-36||b.y<0||b.y+b.h>o.height).map(b=>'kant: '+b.t);T.forEach((a,i)=>T.slice(i+1).forEach(b=>{let x=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),y=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(x>1.5&&y>5.5)ud.push('overlap: '+a.t+' / '+b.t)}));return ud}"""
+with sync_playwright() as p:
+    b=p.chromium.launch(channel='chrome'); c=b.new_context(viewport={'width':1300,'height':950}); g=c.new_page(); err=[]
+    g.on('pageerror',lambda e:err.append(str(e))); g.on('console',lambda m:m.type=='error' and err.append(m.text))
+    def gem(e,n):
+        with g.expect_download() as d: g.click(f'[data-gem={e}]')
+        d.value.save_as(O+n)
+    def kant(hvad):
+        for fo in ('smal','bred'):
+            fejl=g.evaluate(KANT,fo); assert not fejl,(hvad,fo,fejl[:5])
+    def vis(v): g.click(f'[data-v={v}]')
+    T=lambda:g.evaluate("tegnAlt().t.replaceAll('\u00a0',' ')")
+    g.goto(APP); assert g.is_disabled('#export')
+    # skriv tal i hånden. Enter går til næste felt
+    g.fill('[data-p=n]','Anna Eksempel'); g.select_option('[data-p=p]','S')
+    g.click('input[data-valg="2009"]')
+    for t in ('412','655','1.204','1688','1 874'): g.keyboard.type(t); g.keyboard.press('Enter')
+    K="s.punkter.map(q=>s.valg.map(v=>celle(q,v).k))"; assert g.evaluate(K)==[[412,655,1204,1688,1874]]
+    assert 'Fra 412 i 2009 til 1.874 i 2025: +1.462 (+355 %)' in T() and 'Anna Eksempel (S)' in T()
+    # søjlernes højde svarer til tallene
+    H=g.evaluate("[...document.querySelectorAll('#paper rect[fill=\"#F04D46\"]')].map(e=>+e.getAttribute('height'))"); assert all(abs(h/H[-1]-k/1874)<.002 for h,k in zip(H,[412,655,1204,1688,1874])),H
+    # ulæseligt tal bliver ikke gættet
+    g.fill('input[data-valg="2025"]','1.87'); g.keyboard.press('Tab'); assert g.is_visible('#msg') and g.evaluate(K)[0][4] is None; g.fill('input[data-valg="2025"]','1874'); g.keyboard.press('Tab'); assert g.is_hidden('#msg')
+    assert g.evaluate("['1204','1.204','12.345','1.234.567','0','-','','1,5','1.20','12x','-5'].map(t=>læsTal(t)??(t===''?'tom':'fejl'))")==[1204,1204,12345,1234567,0,'-','tom','fejl','fejl','fejl','fejl']
+    # ændring, note, partiskift og valg uden opstilling
+    g.select_option('[data-s=aendring]','antal'); assert '+243' in T() and '+186' in T(); g.select_option('[data-s=aendring]','procent'); assert '+59 %' in T()
+    g.click('[data-mere="2009"]'); g.fill('.mere input','Ikke valgt'); g.select_option('.mere select','SF'); assert 'Ikke valgt' in T() and '#C52E26' in T() and '>SF<' in T()
+    g.fill('input[data-valg="2013"]','-'); assert 'Stillede' in T() and '+59 %' not in T() and T().count('Ikke oplyst')==0; g.screenshot(path=O+'skift.png'); kant('skift')
+    # ændringen springer aldrig hen over et valg uden tal
+    assert g.evaluate("ændring(s.punkter[0],'2017')")=='' and g.evaluate("ændring(s.punkter[0],'2021')")=='+40\u00a0%'
+    vis('kurve'); assert g.locator('#paper path').count()==2; kant('hul i kurve'); g.screenshot(path=O+'ene-kurve.png')
+    # valgår
+    g.fill('#valgtekst','2005'); g.click('#nytvalg button'); assert g.evaluate('s.valg')[0]=='2005'; g.click('[data-fjernvalg="2009"]'); assert g.is_visible('#msg') and '2009' not in g.evaluate('s.valg'); g.click('#undo'); assert g.evaluate(K)[0][:2]==[None,412]
+    g.select_option('[data-s=type]','fv'); assert g.is_visible('#msg') and '2025' in g.evaluate('s.valg'); g.click('#reset'); g.select_option('[data-s=type]','fv'); assert g.evaluate('s.valg')==['2011','2015','2019','2022','2026']; g.click('#reset')
+    # indsæt fra tekst
+    def ind(t):
+        g.click('#ind'); g.fill('#indtekst',t); return g.inner_text('#indinfo')
+    assert 'Linje 2' in ind('Bo Opdigtet (V)\n2021: tolv') and g.is_disabled('#indok'); g.click('#indluk')
+    assert 'findes ikke' in ind('Bo Opdigtet (Q)\n2021: 12'); g.click('#indluk'); assert 'mangler et navn' in ind('2021: 12'); g.click('#indluk')
+    ind('Anna Eksempel (S)\n2017: 812\n2021: 1.204, Valgt\n2025: 1.874, Borgmester\n\nBo Opdigtet (A)\n2021: -\n2025: 760'); g.click('#indok')
+    assert g.evaluate(K)==[[None,None,812,1204,1874],[None,None,None,'-',760]] and g.evaluate("s.punkter.map(q=>q.p)")==['S','S'] and g.evaluate("s.punkter[0].t['2021'].u")=='Valgt'
+    ind('Navn\tParti\t2005\t2021\t2025\nBo Opdigtet\tV\t55\t400\t760\nCarla Prøve\tSocialistisk Folkeparti\t\t590\t1.010'); g.click('#indok')
+    assert g.evaluate("s.punkter.length")==3 and g.evaluate("s.punkter[1].t['2005'].k")==55 and g.evaluate("s.punkter[1].p+s.punkter[2].p")=='VSF' and g.is_visible('#msg')
+    ind('Dan Demo (K): 1.122\nEva Forsøg\tDF\t655'); g.click('#indok'); assert g.evaluate("s.punkter.slice(3).map(q=>q.p+q.t['2025'].k)")==['K1122','DF655']
+    # rangliste med delt plads, begrænsning og andet valg
+    vis('liste'); g.evaluate("()=>{s.punkter[4].t['2025'].k=1010;færdig()}"); assert g.evaluate("rangeret().map(e=>e.nr)")==[1,2,3,3,5]
+    g.check('[data-s=plads]'); g.select_option('[data-s=aendring]','antal'); assert '(+670)' in T() and 'ændring siden 2021' in T(); g.select_option('#listevalg','2021'); assert 'kommunalvalget 2021' in T() and g.evaluate("rangeret().length")==3 and 'uden tal i 2021' in g.inner_text('#status')
+    # projektfil og genindlæsning
+    gem('json','p.json'); f=T(); g.reload(); assert T()==f; g.click('#reset'); g.set_input_files('#file',O+'p.json'); g.wait_for_timeout(200); assert T()==f
+    # eksemplerne og alle filer
+    for v in ('soejler','kurve','liste'):
+        g.reload(); vis(v); g.click('#eks'); kant(v); g.screenshot(path=O+v+'.png')
+        for e in ('png','pdf','svg','html'): gem(e,f'{v}-ud.{e}')
+    # lokalliste
+    g.click('summary'); g.click('#nyliste'); g.fill('[data-f=fork]','L'); g.fill('[data-f=navn]','Lokallisten'); g.keyboard.press('Tab'); g.click('b >> nth=0'); g.select_option('#punkter>li[data-n="0"] [data-p=p]',label='L · Lokallisten'); assert 'Anna Eksempel (L)' in T() and '#6b7280' in T()
+    g.click('.lokal button'); assert 'Anna Eksempel<' in T(); g.click('#undo'); assert '(L)' in T()
+    # procent
+    g.click('#reset'); vis('soejler'); g.select_option('[data-s=enhed]','procent'); g.select_option('[data-p=p]','V'); g.fill('input[data-valg="2021"]','21,4'); g.fill('input[data-valg="2025"]','18,9'); g.select_option('[data-s=aendring]','antal')
+    assert '21,4' in T() and '–2,5' in T() and '–2,5 procentpoint' in T() and '>Venstre<' in T(); g.fill('input[data-valg="2025"]','101'); assert g.evaluate(K)[0][4] is None
+    g.fill('input[data-valg="2025"]','18,9'); g.select_option('[data-s=enhed]','stemmer'); assert g.evaluate(K)[0][3:]==[None,None] and g.is_visible('#msg')
+    # embed ved forskellige bredder
+    for v in ('soejler','kurve','liste'):
+        vis(v); g.click('#eks'); g.click('#export'); codes=[]
+        for i in '0123': g.select_option('#format',i); codes.append(g.input_value('#code'))
+        g.click('#close'); assert '<script' not in ''.join(codes) and 'data-i' not in ''.join(codes)
+        open(O+f'embed-{v}.html','w').write('<!doctype html><meta charset="utf-8"><body style="margin:0">'+codes[0]); h=c.new_page()
+        for w in (320,375,598,700,900):
+            h.set_viewport_size({'width':w,'height':1200}); h.goto(pathlib.Path(O,f'embed-{v}.html').as_uri()); h.wait_for_timeout(150)
+            d=h.frames[1].evaluate('[document.documentElement.scrollHeight,innerHeight,[...document.querySelectorAll("body>div>svg")].findIndex(e=>getComputedStyle(e).display!=="none")]')
+            assert abs(d[0]-d[1])<=2 and d[2]==(1 if w<600 else 0),(v,w,d)
+            if w==375: h.screenshot(path=O+f'embed-{v}.png')
+        h.close()
+    # svære tilfælde: lange navne, store tal, mange valg, samme parti og tætte kurver
+    FYLD="""([n,m,max])=>{let v=[...Array(m)].map((_,i)=>String(1981+i*4));s={...init(),title:'En overskrift, der er så lang, at den skal deles over to linjer',legend:'Opdigtet eksempel',valg:v,aendring:'antal',plads:true,kilde:'Kilde: Opdigtede tal fra en meget lang kildeangivelse til test',punkter:[...Array(n)].map((_,i)=>({n:i%3?'Kandidat Nummer '+i:'Anne-Margrethe Opdigtet Speciallægepraksis '+i,p:['S','V','SF','S'][i%4],stor:false,t:Object.fromEntries(v.map((x,j)=>[x,{k:(i+j)%7===5?'-':(i+j)%11===9?null:Math.round(max*(.5+.5*Math.sin(i+j))),p:j<2&&i%5===1?'LA':'',u:j%3?'':'Valgt til borgmester'}]))}))};sync();commit()}"""
+    for n,m,mx in ((1,12,123456),(2,5,99999),(3,4,1800),(4,5,1800),(7,8,250),(12,6,30000),(40,5,1200)):
+        g.reload(); g.evaluate(FYLD,[n,m,mx]) # Chrome bremser mange downloads fra samme side
+        for v in ('soejler','kurve','liste'):
+            vis(v); kant((n,m,v))
+            if n in(4,12,1): g.locator('#paper svg').screenshot(path=O+f'svaer-{n}-{v}.png'); gem('pdf',f'svaer-{n}-{v}.pdf')
+    g.check('#punkter>li[data-n="0"] [data-p=stor]'); assert '#cbbfb0' in T()
+    # filer udefra bliver kontrolleret
+    assert g.evaluate("""(()=>{let r=tjek({v:1,valg:['2021','__proto__',5,'2021'],visning:'constructor',lister:[{id:'egen-a',fork:'<b>',navn:'x',farve:'#12345"'}],punkter:[{n:'<i>',p:'egen-a',t:{'2021':{k:-4,u:7}}},{t:{'2021':{k:12.5}}},{t:{'2021':{k:7}}}]});return[r.valg,r.visning,r.lister.length,r.punkter.map(q=>q.t['2021'].k),r.punkter[0].p]})()""")==[['2021'],'soejler',0,[None,None,7],'']
+    g.fill('[data-s=title]','<img src=x onerror=alert(1)> & "test"'); assert g.locator('#paper img').count()==0
+    m=b.new_page(viewport={'width':375,'height':800}); m.goto(APP); m.click('#eks'); m.screenshot(path=O+'mobilapp.png',full_page=True); assert m.evaluate('document.documentElement.scrollWidth')<=375
+    assert not err,err; b.close(); print('Alle test bestået. Filer:',O)
