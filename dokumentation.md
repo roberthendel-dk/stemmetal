@@ -34,6 +34,13 @@ Søjler kan stå begge veje, ligesom i Tidslinje-værksted. Tal og noter bliver 
 
 På telefoner bliver den vandrette udgave selv lodret, når der er mere end syv valg, eller når en note er over 24 tegn.
 
+## Farver
+Orange er standard. Du kan også vælge sort, blå, grøn, lilla, partiernes farver eller din egen farve. Farven gælder både søjler, kurver og stregen under overskriften.
+
+- Er der flere kurver, får den første den valgte farve og de næste hver sin, så de kan skelnes.
+- Med partiernes farver er stregen og dem uden parti orange.
+- En meget lys farve kan være svær at se på creme eller hvid bund.
+
 ## Tal
 - Skriv `1204` eller `1.204`. Procent skrives `12,5`.
 - En bindestreg betyder, at personen ikke stillede op.
@@ -46,10 +53,10 @@ På telefoner bliver den vandrette udgave selv lodret, når der er mere end syv 
 - Ved procent er ændringen altid i procentpoint.
 
 ## Noter og partiskift
-Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Bliver borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Søjlen eller kurven får det partis farve. I lodrette søjler står partiets fulde navn også.
+Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Bliver borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Partiet står under årstallet, og har du valgt partiernes farver, får søjlen eller kurven det partis farve. I lodrette søjler står partiets fulde navn også.
 
 ## Partier
-Partierne, forkortelserne og farverne er de samme som i Politiske afstemninger. Lokallister tilføjes under "Lokallister og andre partier". Er navnefeltet tomt, bruges partiets navn, så grafikken også kan vise partiernes stemmer. Har to kurver samme farve, bliver den ene stiplet. **Fremhæv** gør de andre grå.
+Forkortelsen står altid efter navnet. Partierne, forkortelserne og farverne er de samme som i Politiske afstemninger. Lokallister tilføjes under "Lokallister og andre partier". Er navnefeltet tomt, bruges partiets navn, så grafikken også kan vise partiernes stemmer. Har to kurver samme farve, bliver den ene stiplet. **Fremhæv** gør de andre grå.
 
 ## Indsæt fra tekst
 ```

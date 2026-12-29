@@ -16,6 +16,11 @@ with sync_playwright() as p:
     def vis(v): g.click(f'[data-v={v}]')
     T=lambda:g.evaluate("tegnAlt().t.replaceAll('\u00a0',' ')")
     g.goto(APP); assert g.is_disabled('#export')
+    # orange er standard, og sort, egen farve og partifarver kan vælges
+    g.fill('[data-p=n]','A'); g.select_option('[data-p=p]','S'); g.fill('input[data-valg="2025"]','9'); F=lambda:g.evaluate("farve(s.punkter[0],'2025')"); assert F()=='#f58b1b' and g.is_hidden('#egen')
+    g.select_option('#farve','#231f20'); assert F()=='#231f20'; g.select_option('#farve','egen'); g.fill('#egen','#12ab34'); assert F()=='#12ab34' and '#12ab34' in T() and '#f58b1b' not in T(); g.reload(); assert F()=='#12ab34' and g.is_visible('#egen')
+    assert g.evaluate("[{partifarver:true},{partifarver:false,color:'#0064af'},{farve:'x'},{farve:'egen',egen:'red'}].map(o=>tjek({v:1,valg:[],punkter:[],...o})).map(r=>r.farve+r.egen)")==['parti#c2185b','#0064af#c2185b','#f58b1b#c2185b','egen#c2185b']
+    g.click('#reset'); g.select_option('#farve','parti'); g.click('#msg button')
     # skriv tal i hånden. Enter går til næste felt
     g.fill('[data-p=n]','Anna Eksempel'); g.select_option('[data-p=p]','S')
     g.click('input[data-valg="2009"]')
@@ -61,6 +66,7 @@ with sync_playwright() as p:
         g.reload(); vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); g.click('#eks'); kant(v); g.screenshot(path=O+v+'.png')
         for e in ('png','pdf','svg','html'): gem(e,f'{v}-ud.{e}')
     # lokalliste
+    g.select_option('#farve','parti')
     g.click('summary'); g.click('#nyliste'); g.fill('[data-f=fork]','L'); g.fill('[data-f=navn]','Lokallisten'); g.keyboard.press('Tab'); g.click('b >> nth=0'); g.select_option('#punkter>li[data-n="0"] [data-p=p]',label='L · Lokallisten'); assert 'Anna Eksempel (L)' in T() and '#6b7280' in T()
     g.click('.lokal button'); assert 'Anna Eksempel<' in T(); g.click('#undo'); assert '(L)' in T()
     # procent
@@ -83,6 +89,7 @@ with sync_playwright() as p:
     FYLD="""([n,m,max])=>{let v=[...Array(m)].map((_,i)=>String(1981+i*4));s={...init(),title:'En overskrift, der er så lang, at den skal deles over to linjer',legend:'Opdigtet eksempel',valg:v,aendring:'antal',plads:true,kilde:'Kilde: Opdigtede tal fra en meget lang kildeangivelse til test',punkter:[...Array(n)].map((_,i)=>({n:i%3?'Kandidat Nummer '+i:'Anne-Margrethe Opdigtet Speciallægepraksis '+i,p:['S','V','SF','S'][i%4],stor:false,t:Object.fromEntries(v.map((x,j)=>[x,{k:(i+j)%7===5?'-':(i+j)%11===9?null:Math.round(max*(.5+.5*Math.sin(i+j))),p:j<2&&i%5===1?'LA':'',u:j%3?'':'Valgt til borgmester'}]))}))};sync();commit()}"""
     for n,m,mx in ((1,12,123456),(2,5,99999),(3,4,1800),(4,5,1800),(7,8,250),(12,6,30000),(40,5,1200)):
         g.reload(); g.evaluate(FYLD,[n,m,mx]) # Chrome bremser mange downloads fra samme side
+        assert n==1 or g.evaluate("(()=>{s.visning='kurve';return new Set(fyldt().map(q=>farve(q,'1981'))).size})()")==min(n,6)
         for v in ('soejler','kurve','liste','lodret'):
             vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); kant((n,m,v))
             if n in(4,12,1): g.locator('#paper svg').screenshot(path=O+f'svaer-{n}-{v}.png'); gem('pdf',f'svaer-{n}-{v}.pdf')
