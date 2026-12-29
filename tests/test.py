@@ -10,6 +10,13 @@ with sync_playwright() as p:
     def gem(e,n):
         with g.expect_download() as d: g.click(f'[data-gem={e}]')
         d.value.save_as(O+n)
+    def igen(): # Under pres kan Chrome give en ældre kopi af lageret ved genindlæsning. Det gemte må stadig ikke gå tabt
+        J="JSON.stringify(tjek(s))"; g.wait_for_timeout(600); f=g.evaluate(J)
+        for _ in range(4):
+            g.reload()
+            if g.evaluate(J)==f: return
+            g.wait_for_timeout(500)
+        raise AssertionError('Arbejdet blev ikke gemt')
     def kant(hvad):
         for fo in ('smal','bred'):
             fejl=g.evaluate(KANT,fo); assert not fejl,(hvad,fo,fejl[:5])
@@ -18,7 +25,7 @@ with sync_playwright() as p:
     g.goto(APP); assert g.is_disabled('#export')
     # orange er standard, og sort, egen farve og partifarver kan vælges
     g.fill('[data-p=n]','A'); g.select_option('[data-p=p]','S'); g.fill('input[data-valg="2025"]','9'); F=lambda:g.evaluate("farve(s.punkter[0],'2025')"); assert F()=='#f58b1b' and g.is_hidden('#egen')
-    g.select_option('#farve','#231f20'); assert F()=='#231f20'; g.select_option('#farve','egen'); g.fill('#egen','#12ab34'); assert F()=='#12ab34' and '#12ab34' in T() and '#f58b1b' not in T(); g.reload(); assert F()=='#12ab34' and g.is_visible('#egen')
+    g.select_option('#farve','#231f20'); assert F()=='#231f20'; g.select_option('#farve','egen'); g.fill('#egen','#12ab34'); assert F()=='#12ab34' and '#12ab34' in T() and '#f58b1b' not in T(); igen(); assert F()=='#12ab34' and g.is_visible('#egen')
     assert g.evaluate("[{partifarver:true},{partifarver:false,color:'#0064af'},{farve:'x'},{farve:'egen',egen:'red'}].map(o=>tjek({v:1,valg:[],punkter:[],...o})).map(r=>r.farve+r.egen)")==['parti#c2185b','#0064af#c2185b','#f58b1b#c2185b','egen#c2185b']
     g.click('#reset'); g.select_option('#farve','parti'); g.click('#msg button')
     # skriv tal i hånden. Enter går til næste felt
@@ -44,7 +51,7 @@ with sync_playwright() as p:
     assert 'Socialistisk Folkeparti · Ikke valgt' in T() and 'Stillede ikke op' in T() and 'I parentes: ændring siden valget før' in T(); kant('lodret'); g.click('[data-r=vandret]'); assert 'Under årstallet' in T()
     assert not g.evaluate("erLodret('smal')"); g.evaluate("()=>{s.punkter[0].t['2021'].u='Blev borgmester efter et konstituerende møde, der varede hele natten'}"); assert g.evaluate("erLodret('smal')&&!erLodret('bred')"); kant('lang note'); g.click('#undo')
     # tomt felt fjerner hele linjen over tallene, også når enheden skifter
-    assert 'Personlige stemmer ved kommunalvalg. Under' in T() and 'ved kommunalvalg' in g.inner_text('#fvisvalg'); g.uncheck('[data-s=visvalg]'); assert 'Personlige stemmer. Under' in T() and 'ommunalvalg' not in T(); g.reload(); assert not g.is_checked('[data-s=visvalg]'); g.check('[data-s=visvalg]'); assert g.evaluate('tjek({v:1,valg:[],punkter:[]}).visvalg')
+    assert 'Personlige stemmer ved kommunalvalg. Under' in T() and 'ved kommunalvalg' in g.inner_text('#fvisvalg'); g.uncheck('[data-s=visvalg]'); assert 'Personlige stemmer. Under' in T() and 'ommunalvalg' not in T(); igen(); assert not g.is_checked('[data-s=visvalg]'); g.check('[data-s=visvalg]'); assert g.evaluate('tjek({v:1,valg:[],punkter:[]}).visvalg')
     M=g.input_value('[data-s=maal]'); g.click('[data-r=lodret]'); g.fill('[data-s=maal]',''); assert 'I parentes: ændring' in T() and 'ommunalvalg' not in T(); g.uncheck('[data-s=aendtekst]'); assert 'ommunalvalg' not in T() and 'parentes' not in T() and '(+' in T(); kant('uden linje'); g.locator('#paper svg').screenshot(path=O+'uden.png'); g.fill('[data-s=maal]',M); g.click('[data-r=vandret]')
     # valgår
     g.fill('#valgtekst','2005'); g.click('#nytvalg button'); assert g.evaluate('s.valg')[0]=='2005'; g.click('[data-fjernvalg="2009"]'); assert g.is_visible('#msg') and '2009' not in g.evaluate('s.valg'); g.click('#undo'); assert g.evaluate(K)[0][:2]==[None,412]
@@ -63,10 +70,10 @@ with sync_playwright() as p:
     vis('liste'); g.evaluate("()=>{s.punkter[4].t['2025'].k=1010;færdig()}"); assert g.evaluate("rangeret().map(e=>e.nr)")==[1,2,3,3,5]
     g.check('[data-s=plads]'); g.select_option('[data-s=aendring]','antal'); assert '(+670)' in T() and 'ændring siden' not in T(); g.check('[data-s=aendtekst]'); assert 'ændring siden 2021' in T(); g.select_option('#listevalg','2021'); assert 'kommunalvalget 2021' in T() and g.evaluate("rangeret().length")==3 and 'uden tal i 2021' in g.inner_text('#status')
     # projektfil og genindlæsning
-    gem('json','p.json'); f=T(); g.reload(); assert T()==f; g.click('#reset'); g.set_input_files('#file',O+'p.json'); g.wait_for_timeout(200); assert T()==f
+    gem('json','p.json'); f=T(); igen(); assert T()==f; g.click('#reset'); g.set_input_files('#file',O+'p.json'); g.wait_for_timeout(200); assert T()==f
     # eksemplerne og alle filer
     for v in ('soejler','kurve','liste','lodret'):
-        g.reload(); vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); g.click('#eks'); kant(v); g.screenshot(path=O+v+'.png')
+        igen(); vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); g.click('#eks'); kant(v); g.screenshot(path=O+v+'.png')
         for e in ('png','pdf','svg','html'): gem(e,f'{v}-ud.{e}')
     # grupperede søjler: samme farve til samme person, lodret når der ikke er plads
     g.click('#reset'); assert g.is_hidden('#fgruppe'); g.click('[data-r=vandret]'); g.click('#ny'); g.click('[data-g="1"]'); g.click('#eks'); assert g.evaluate("grup()&&!erLodret('bred')&&erLodret('smal')")
@@ -80,22 +87,34 @@ with sync_playwright() as p:
     for w in (320,375,700):
         h.set_viewport_size({'width':w,'height':1200}); h.goto(pathlib.Path(O,'embed-gruppe.html').as_uri()); h.wait_for_timeout(150); d=h.frames[1].evaluate('[document.documentElement.scrollHeight,innerHeight]'); assert abs(d[0]-d[1])<=2,(w,d)
         if w==375: h.screenshot(path=O+'gruppe-mobil.png')
-    h.close(); g.reload(); g.click('[data-g="0"]'); g.click('[data-r=vandret]'); g.click('#eks')
+    h.close(); igen(); g.click('[data-g="0"]'); g.click('[data-r=vandret]'); g.click('#eks')
     # stablede søjler: delene passer til tallene, totalen er summen, og den udelades, når et tal mangler
     g.click('#reset'); g.click('#ny'); g.click('[data-g="2"]'); g.click('#eks'); assert g.is_hidden('#faendring') and g.is_visible('#gnote')
     for ret in ('vandret','lodret'):
         g.click(f'[data-r={ret}]'); X=[x for x in g.evaluate("[...document.querySelectorAll('#paper g[data-valg]')].map(e=>[+K(s.punkter[e.dataset.i],e.dataset.valg),+e.querySelector('rect').getAttribute(s.retning==='lodret'?'width':'height')+1.5])")]; m0=max(X); assert len(X)==13 and all(abs(x[1]/m0[1]-x[0]/m0[0])<.004 for x in X),X
         assert all('>%s<'%t in T() for t in ('792','1.110','2.024','2.898','3.474')); kant(('stabel',ret)); g.locator('#paper svg').screenshot(path=O+f'stabel-{ret}.png'); gem('pdf',f'stabel-{ret}.pdf')
-    g.fill('#punkter>li[data-n="1"] input[data-valg="2025"]',''); assert '>3.474<' not in T() and '>2.884<' not in T() and '>?<' in T() and 'mindst ét af tallene' in T(); kant('stabel mangler'); g.reload(); assert g.get_attribute('[data-g="2"]','aria-pressed')=='true'
+    g.fill('#punkter>li[data-n="1"] input[data-valg="2025"]',''); assert '>3.474<' not in T() and '>2.884<' not in T() and '>?<' in T() and 'mindst ét af tallene' in T(); kant('stabel mangler'); igen(); assert g.get_attribute('[data-g="2"]','aria-pressed')=='true'
     assert g.evaluate("['#000000','#ffffff','#00583C','#f58b1b'].map(påFarve)")==['#ffffff','#000000','#ffffff','#000000']
     g.click('[data-g="0"]'); g.click('[data-r=vandret]'); g.click('#eks')
+    # stablede søjler i grupper: partiet afgør søjlen, og feltet Søjle slår det
+    g.click('#reset'); g.click('#ny'); g.click('[data-g="3"]'); g.click('#eks')
+    for ret in ('vandret','lodret'):
+        g.click(f'[data-r={ret}]'); assert g.evaluate("erLodret('bred')")==(ret=='lodret')
+        assert all('>%s<'%t in T() for t in ('792','2.560','2.464','1.665')) and T().count('>S<')==5 and T().count('>V<')==5,ret; kant(('hold',ret)); g.locator('#paper svg').screenshot(path=O+f'hold-{ret}.png'); gem('pdf',f'hold-{ret}.pdf')
+    X=g.evaluate("[...document.querySelectorAll('#paper g[data-valg]')].map(e=>[K(s.punkter[e.dataset.i],e.dataset.valg),+e.querySelector('rect').getAttribute('width')+1.5])"); m0=max(X); assert len(X)==20 and all(abs(x[1]/m0[1]-x[0]/m0[0])<.004 for x in X)
+    g.select_option('#farve','parti'); assert g.evaluate("new Set(gruppefarver(fyldt())).size")==4; kant('hold parti'); g.locator('#paper svg').screenshot(path=O+'hold-parti.png'); g.select_option('#farve','#f58b1b')
+    g.fill('#punkter>li[data-n="1"] [data-p=s]','Listen'); assert g.evaluate("stakke(fyldt()).map(e=>e[0])")==['S','Listen','V'] and '>Listen<' in T() and g.get_attribute('#punkter>li[data-n="2"] [data-p=s]','placeholder')=='V'; kant('hold tre'); g.locator('#paper svg').screenshot(path=O+'hold-tre.png'); f=T(); igen(); assert T()==f
+    g.evaluate("()=>{for(let i of [2,3])s.punkter[i].t['2009'].k='-';sync()}"); assert '>–<' in T() and 'ingen stillede op' in T()
+    g.click('[data-g="0"]'); g.click('[data-r=vandret]'); igen()
+    # en gammel fane må ikke skrive oven i en nyere
+    igen(); g2=c.new_page(); g2.goto(APP); g.fill('[data-s=title]','Nyeste'); g.wait_for_timeout(600); g2.close(run_before_unload=True); g.wait_for_timeout(300); assert 'Nyeste' in g.evaluate("localStorage.getItem('stemmetals-vaerksted')")
     # farve til én politiker og til én søjle
     g.click('#reset'); g.click('#eks'); C=lambda:g.evaluate("s.valg.map(v=>farve(s.punkter[0],v))"); FP='#punkter>li[data-n="0"] [data-p=f]'
     assert C()==['#f58b1b']*5 and g.input_value(FP)=='#f58b1b' and g.locator('[data-std=""]').is_hidden(); g.fill(FP,'#112233'); assert C()==['#112233']*5
-    g.click('[data-mere="2025"]'); assert g.input_value('[data-c=f]')=='#112233'; g.fill('[data-c=f]','#c0ffee'); assert C()==['#112233']*4+['#c0ffee'] and '#c0ffee' in T(); g.locator('#paper svg').screenshot(path=O+'farver.png'); g.locator('#punkter>li').first.screenshot(path=O+'farvekort.png'); f=T(); g.reload(); assert T()==f
+    g.click('[data-mere="2025"]'); assert g.input_value('[data-c=f]')=='#112233'; g.fill('[data-c=f]','#c0ffee'); assert C()==['#112233']*4+['#c0ffee'] and '#c0ffee' in T(); g.locator('#paper svg').screenshot(path=O+'farver.png'); g.locator('#punkter>li').first.screenshot(path=O+'farvekort.png'); f=T(); igen(); assert T()==f
     g.click('[data-std=""]'); assert C()==['#f58b1b']*4+['#c0ffee']; g.click('[data-mere="2025"]'); g.click('[data-std="2025"]'); assert C()==['#f58b1b']*5
     g.click('#ny'); g.click('[data-g="2"]'); g.click('#eks'); g.fill(FP,'#112233'); assert g.evaluate("gruppefarver(fyldt())[0]")=='#112233' and T().count('fill="#112233"')==6
-    assert g.evaluate("tjek({v:1,valg:['2021'],punkter:[{f:'red',t:{'2021':{k:1,f:'\"><b'}}}]}).punkter[0]")=={'n':'','p':'','f':'','stor':False,'t':{'2021':{'k':1,'p':'','u':'','f':''}}}
+    assert g.evaluate("tjek({v:1,valg:['2021'],punkter:[{f:'red',t:{'2021':{k:1,f:'\"><b'}}}]}).punkter[0]")=={'n':'','p':'','f':'','s':'','stor':False,'t':{'2021':{'k':1,'p':'','u':'','f':''}}}
     g.click('[data-g="0"]'); g.click('#eks')
     # lokalliste
     g.select_option('#farve','parti')
@@ -120,12 +139,12 @@ with sync_playwright() as p:
     # svære tilfælde: lange navne, store tal, mange valg, samme parti og tætte kurver
     FYLD="""([n,m,max])=>{let v=[...Array(m)].map((_,i)=>String(1981+i*4));s={...init(),title:'En overskrift, der er så lang, at den skal deles over to linjer',legend:'Opdigtet eksempel',valg:v,aendring:'antal',aendtekst:true,plads:true,kilde:'Kilde: Opdigtede tal fra en meget lang kildeangivelse til test',punkter:[...Array(n)].map((_,i)=>({n:i%3?'Kandidat Nummer '+i:'Anne-Margrethe Opdigtet Speciallægepraksis '+i,p:['S','V','SF','S'][i%4],stor:false,t:Object.fromEntries(v.map((x,j)=>[x,{k:(i+j)%7===5?'-':(i+j)%11===9?null:Math.round(max*(.5+.5*Math.sin(i+j))),p:j<2&&i%5===1?'LA':'',u:j%3?'':'Valgt til borgmester'}]))}))};sync();commit()}"""
     for n,m,mx in ((1,12,123456),(2,5,99999),(3,4,1800),(4,5,1800),(7,8,250),(12,6,30000),(40,5,1200)):
-        g.reload(); g.evaluate(FYLD,[n,m,mx]) # Chrome bremser mange downloads fra samme side
+        igen(); g.evaluate(FYLD,[n,m,mx]) # Chrome bremser mange downloads fra samme side
         assert n==1 or g.evaluate("(()=>{s.visning='kurve';return new Set(fyldt().map(q=>farve(q,'1981'))).size})()")==min(n,6)
         for v in ('soejler','kurve','liste','lodret'):
             vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); kant((n,m,v))
         if n>1:
-            for ret in ('vandret','lodret'): g.click(f'[data-r={ret}]') if g.is_visible('#fretning') else None; g.evaluate("()=>{s.gruppe=true;show()}"); kant((n,m,'gruppe',ret)); g.evaluate("()=>{s.stabel=true;show()}"); kant((n,m,'stabel',ret)); g.evaluate('()=>{s.stabel=false}')
+            for ret in ('vandret','lodret'): g.click(f'[data-r={ret}]') if g.is_visible('#fretning') else None; g.evaluate("()=>{s.gruppe=true;show()}"); kant((n,m,'gruppe',ret)); g.evaluate("()=>{s.stabel=true;show()}"); kant((n,m,'stabel',ret)); g.evaluate("()=>{s.hold=true;show()}"); kant((n,m,'hold',ret)); g.evaluate('()=>{s.stabel=s.hold=false}')
             g.evaluate('()=>{s.gruppe=false;show()}')
         for v in ('soejler','kurve','liste'):
             vis(v)
