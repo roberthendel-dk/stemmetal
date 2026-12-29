@@ -26,6 +26,14 @@ Hele appen er én fil, `index.html`, som åbnes i en browser og virker offline. 
 
 Tallene er de samme i alle tre, så du kan skifte frem og tilbage. Akserne begynder altid ved 0. Der er lige langt mellem valgene, også når der er forskel på antallet af år.
 
+## Lodret og vandret
+Søjler kan stå begge veje, ligesom i Tidslinje-værksted. Tal og noter bliver stående, når du skifter.
+
+- **Vandret:** valgene står ved siden af hinanden med stående søjler. Bedst til korte noter som "Valgt".
+- **Lodret:** valgene står under hinanden som en tidslinje med liggende søjler. Her er der plads til en hel sætning ved hvert valg, op til 160 tegn.
+
+På telefoner bliver den vandrette udgave selv lodret, når der er mere end syv valg, eller når en note er over 24 tegn.
+
 ## Tal
 - Skriv `1204` eller `1.204`. Procent skrives `12,5`.
 - En bindestreg betyder, at personen ikke stillede op.
@@ -34,11 +42,11 @@ Tallene er de samme i alle tre, så du kan skifte frem og tilbage. Akserne begyn
 
 ## Udvikling og ændring
 - **Vis den samlede udvikling** skriver forskellen fra det første til det sidste tal, fx "Fra 412 i 2009 til 1.874 i 2025: +1.462 (+355 %)".
-- **Ændring siden valget før** står under årstallet eller i parentes på ranglisten. Mangler der et tal ved valget lige før, vises ingen ændring.
+- **Ændring siden valget før** står under årstallet i vandrette søjler og i parentes i lodrette søjler og på ranglisten. Mangler der et tal ved valget lige før, vises ingen ændring.
 - Ved procent er ændringen altid i procentpoint.
 
 ## Noter og partiskift
-Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Søjlen eller kurven får det partis farve.
+Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Bliver borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Søjlen eller kurven får det partis farve. I lodrette søjler står partiets fulde navn også.
 
 ## Partier
 Partierne, forkortelserne og farverne er de samme som i Politiske afstemninger. Lokallister tilføjes under "Lokallister og andre partier". Er navnefeltet tomt, bruges partiets navn, så grafikken også kan vise partiernes stemmer. Har to kurver samme farve, bliver den ene stiplet. **Fremhæv** gør de andre grå.
