@@ -34,10 +34,18 @@ Søjler kan stå begge veje, ligesom i Tidslinje-værksted. Tal og noter bliver 
 
 På telefoner bliver den vandrette udgave selv lodret, når der er mere end syv valg, eller når en note er over 24 tegn.
 
+## Grupperede søjler
+Er der mindst to navne, kan du under "Flere politikere" vælge mellem to måder:
+
+- **Hver for sig:** hver politiker får sit eget felt. Bedst til at vise den enkeltes udvikling, og her er noterne med.
+- **Grupperet:** alle politikerne står samlet ved hvert valg. Bedst til at vise, hvem der fik flest hvornår. Farverne forklares øverst.
+
+Er der ikke plads til tallene over søjlerne, bliver grafikken selv lodret, fx på telefoner. To til fire politikere er lettest at læse. Noter og partiskift vises ikke i grupperne, og ændringen siden valget før vises kun, når du har valgt lodret. Har to politikere samme partifarve, får den næste en lysere udgave.
+
 ## Farver
 Orange er standard. Du kan også vælge sort, blå, grøn, lilla, partiernes farver eller din egen farve. Farven gælder både søjler, kurver og stregen under overskriften.
 
-- Er der flere kurver, får den første den valgte farve og de næste hver sin, så de kan skelnes.
+- Er der flere kurver eller grupperede søjler, får den første den valgte farve og de næste hver sin, så de kan skelnes.
 - Med partiernes farver er stregen og dem uden parti orange.
 - En meget lys farve kan være svær at se på creme eller hvid bund.
 

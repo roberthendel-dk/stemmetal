@@ -67,6 +67,19 @@ with sync_playwright() as p:
     for v in ('soejler','kurve','liste','lodret'):
         g.reload(); vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); g.click('#eks'); kant(v); g.screenshot(path=O+v+'.png')
         for e in ('png','pdf','svg','html'): gem(e,f'{v}-ud.{e}')
+    # grupperede søjler: samme farve til samme person, lodret når der ikke er plads
+    g.click('#reset'); assert g.is_hidden('#fgruppe'); g.click('[data-r=vandret]'); g.click('#ny'); g.click('[data-g="1"]'); g.click('#eks'); assert g.evaluate("grup()&&!erLodret('bred')&&erLodret('smal')")
+    G=lambda:g.evaluate("[...document.querySelectorAll('#paper g[data-valg]')].filter(e=>e.querySelectorAll('rect').length>1).map(e=>[+e.dataset.i,K(s.punkter[e.dataset.i],e.dataset.valg),+e.querySelectorAll('rect')[1].getAttribute(s.retning==='lodret'?'width':'height'),e.querySelectorAll('rect')[1].getAttribute('fill')])")
+    for ret in ('vandret','lodret'):
+        g.click(f'[data-r={ret}]'); X=[x for x in G() if x[1] is not None]; m0=max(X,key=lambda x:x[1]); assert len(X)==13 and all(abs(x[2]/m0[2]-x[1]/m0[1])<.004 for x in X) and len({(x[0],x[3]) for x in X})==3,X
+        for far in ('#f58b1b','parti'): g.select_option('#farve',far); kant(('gruppe',ret,far)); g.locator('#paper svg').screenshot(path=O+f'gruppe-{ret}-{far[-5:]}.png')
+        for e in ('pdf','png'): gem(e,f'gruppe-{ret}.{e}')
+    g.evaluate("()=>{for(let q of s.punkter)q.p='S';show()}"); assert g.evaluate("new Set(gruppefarver(fyldt())).size")==3
+    g.click('#export'); g.select_option('#format','0'); open(O+'embed-gruppe.html','w').write('<!doctype html><meta charset="utf-8"><body style="margin:0">'+g.input_value('#code')); g.click('#close'); h=c.new_page()
+    for w in (320,375,700):
+        h.set_viewport_size({'width':w,'height':1200}); h.goto(pathlib.Path(O,'embed-gruppe.html').as_uri()); h.wait_for_timeout(150); d=h.frames[1].evaluate('[document.documentElement.scrollHeight,innerHeight]'); assert abs(d[0]-d[1])<=2,(w,d)
+        if w==375: h.screenshot(path=O+'gruppe-mobil.png')
+    h.close(); g.reload(); g.click('[data-g="0"]'); g.click('[data-r=vandret]'); g.click('#eks')
     # lokalliste
     g.select_option('#farve','parti')
     g.click('summary'); g.click('#nyliste'); g.fill('[data-f=fork]','L'); g.fill('[data-f=navn]','Lokallisten'); g.keyboard.press('Tab'); g.click('b >> nth=0'); g.select_option('#punkter>li[data-n="0"] [data-p=p]',label='L · Lokallisten'); assert 'Anna Eksempel (L)' in T() and '#6b7280' in T()
@@ -94,6 +107,11 @@ with sync_playwright() as p:
         assert n==1 or g.evaluate("(()=>{s.visning='kurve';return new Set(fyldt().map(q=>farve(q,'1981'))).size})()")==min(n,6)
         for v in ('soejler','kurve','liste','lodret'):
             vis('soejler' if v=='lodret' else v); v=='lodret' and g.click('[data-r=lodret]'); kant((n,m,v))
+        if n>1:
+            for ret in ('vandret','lodret'): g.click(f'[data-r={ret}]') if g.is_visible('#fretning') else None; g.evaluate("()=>{s.gruppe=true;show()}"); kant((n,m,'gruppe',ret))
+            g.evaluate('()=>{s.gruppe=false;show()}')
+        for v in ('soejler','kurve','liste'):
+            vis(v)
             if n in(4,12,1): g.locator('#paper svg').screenshot(path=O+f'svaer-{n}-{v}.png'); gem('pdf',f'svaer-{n}-{v}.pdf')
     g.check('#punkter>li[data-n="0"] [data-p=stor]'); assert '#cbbfb0' in T()
     # filer udefra bliver kontrolleret
