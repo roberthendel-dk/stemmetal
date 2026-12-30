@@ -101,6 +101,9 @@ I "Bemærkning nederst" kan du skrive op til 600 tegn, fx et forbehold om en kom
 ## Noter og partiskift
 Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Bliver borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Partiet står under årstallet, og har du valgt partiernes farver, får søjlen eller kurven det partis farve. I lodrette søjler står partiets fulde navn også.
 
+## Pulserende punkt
+Tryk på ⋯ ud for et valg, og sæt flueben ved "Pulserende" for at fremhæve netop det punkt på kurven eller den søjle. En ring breder sig ud som i Kort-værksted og Tidslinje. Tempoet kan være roligt (3 sekunder), normalt (2) eller hurtigt (1,2) og gælder hele grafikken. Pulsen er ren CSS og virker i SVG, HTML og alle embed-koder. PNG og PDF viser grafikken uden puls. Det samme gør CMS'er, der fjerner `<style>`, og læsere, der har slået animationer fra.
+
 ## Partier
 Forkortelsen står altid efter navnet. Partierne, forkortelserne og farverne er de samme som i Politiske afstemninger. Lokallister tilføjes under "Lokallister og andre partier". Er navnefeltet tomt, bruges partiets navn, så grafikken også kan vise partiernes stemmer. Har to kurver samme farve, bliver den ene stiplet. **Fremhæv** gør de andre grå.
 

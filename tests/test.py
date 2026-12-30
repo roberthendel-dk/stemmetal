@@ -125,6 +125,18 @@ with sync_playwright() as p:
     igen(); g2=c.new_page(); g2.goto(APP); g.fill('[data-s=title]','Nyeste'); g.wait_for_timeout(600); g2.close(run_before_unload=True); g.wait_for_timeout(300); assert 'Nyeste' in g.evaluate("localStorage.getItem('stemmetals-vaerksted')")
     # rækkefølgen er orange, grå, sort
     assert g.evaluate("(()=>{let f=s.farve;s.farve='#f58b1b';let r=gruppefarver([nyt(),nyt(),nyt()]);s.farve='#231f20';r.push(...gruppefarver([nyt(),nyt(),nyt()]));s.farve=f;return r})()")==['#f58b1b','#7d7873','#231f20','#231f20','#f58b1b','#7d7873']
+    # pulserende punkt: bevæger sig i browseren uden scripts, men er ikke med i PNG og PDF
+    igen(); g.click('[data-g="0"]'); g.click('[data-r=vandret]'); g.click('#eks'); assert 'st-puls' not in T() and g.is_hidden('#ftempo')
+    vis('soejler'); g.click('[data-mere="2025"]'); g.check('[data-c=puls]'); g.select_option('[data-s=tempo]','hurtig'); assert T().count('class="st-puls"')==1 and '1.2s' in T() and 'fill="none" stroke="#f58b1b"' in T()
+    BEV="e=>new Promise(ok=>{let f=()=>getComputedStyle(e).%s,a=f();setTimeout(()=>ok(a!==f()),150)})"
+    assert g.locator('#paper .st-puls').evaluate(BEV%'strokeWidth'); g.evaluate("document.getAnimations().forEach(a=>{a.pause();a.currentTime=300})"); g.locator('#paper svg').screenshot(path=O+'puls-soejle.png')
+    assert 'puls' not in g.evaluate('stille(tegnAlt().t)') and g.evaluate("tjek(JSON.parse(JSON.stringify(s))).punkter[0].t['2025'].puls") is True; kant('puls')
+    f=c.new_page(); open(O+'puls.html','w').write('<!doctype html><meta charset="utf-8"><body style="margin:0">'+g.evaluate('iframe()')); f.goto(pathlib.Path(O,'puls.html').as_uri()); f.wait_for_timeout(200); B="getComputedStyle(document.querySelector('.st-bred .st-puls')).strokeWidth"; w1=f.frames[1].evaluate(B); f.wait_for_timeout(170); assert w1!=f.frames[1].evaluate(B); f.close()
+    g.emulate_media(reduced_motion='reduce'); assert g.evaluate("getComputedStyle(document.querySelector('#paper .st-puls')).animationName")=='none'; g.emulate_media(reduced_motion='no-preference')
+    g.click('[data-r=lodret]'); assert T().count('class="st-puls"')==1; g.click('[data-r=vandret]'); vis('liste'); assert T().count('class="st-puls"')==1; vis('kurve'); assert T().count('<circle class="st-puls"')==1 and g.locator('#paper .st-puls').evaluate(BEV%'transform'); g.evaluate("document.getAnimations().forEach(a=>{a.pause();a.currentTime=300})"); g.locator('#paper svg').screenshot(path=O+'puls-kurve.png')
+    gem('pdf','puls.pdf'); gem('png','puls.png'); vis('soejler'); g.click('#ny'); g.fill('#punkter>li[data-n="1"] [data-p=n]','Bo'); g.fill('#punkter>li[data-n="1"] input[data-valg="2025"]','900')
+    for gr in '123': g.click(f'[data-g="{gr}"]'); assert [T().count('class="st-puls"'),g.click('[data-r=lodret]'),T().count('class="st-puls"'),g.click('[data-r=vandret]')]==[1,None,1,None],gr
+    g.click('[data-g="0"]'); g.click('#eks')
     # farve til én politiker og til én søjle
     g.click('#reset'); g.click('#eks'); C=lambda:g.evaluate("s.valg.map(v=>farve(s.punkter[0],v))"); FP='#punkter>li[data-n="0"] [data-p=f]'
     assert C()==['#f58b1b']*5 and g.input_value(FP)=='#f58b1b' and g.locator('[data-std=""]').is_hidden(); g.fill(FP,'#112233'); assert C()==['#112233']*5
