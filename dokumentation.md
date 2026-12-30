@@ -96,7 +96,7 @@ Linjen, fx "Personlige stemmer ved kommunalvalg", styres af feltet "Tallene vise
 ## Navn og bemærkning
 Er der kun én politiker, kan navnet over grafikken skjules med fluebenet "Vis navnet over grafikken". Den samlede udvikling har sit eget flueben.
 
-I "Bemærkning nederst" kan du skrive op til 600 tegn, fx et forbehold om en kommunesammenlægning. Teksten står over kilde og kredit. Hver fane har sin egen bemærkning.
+I "Bemærkning nederst" kan du skrive op til 600 tegn, fx et forbehold om en kommunesammenlægning. Teksten står over kilde og kredit og kan sættes i kursiv og med lidt mindre skrift. Hver fane har sin egen bemærkning.
 
 ## Noter og partiskift
 Tryk på ⋯ ud for et valg. Noten står under søjlen, fx "Valgt" eller "Bliver borgmester", og vises kun i søjler. Har personen skiftet parti, så vælg det gamle parti dér. Partiet står under årstallet, og har du valgt partiernes farver, får søjlen eller kurven det partis farve. I lodrette søjler står partiets fulde navn også.
